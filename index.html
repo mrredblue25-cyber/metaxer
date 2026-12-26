@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Metaxer - 中学生のための新しい学習サービス">
+    <title>Metaxer | 学びを、もっと自由に。</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/main.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+    <a href="#" class="logo" onclick="showHome(); return false;">
+        Meta<span>x</span>er<span class="logo-dot">.</span>
+    </a>
+
+    <nav class="header-nav">
+        <a href="#" onclick="showHome(); return false;">ホーム</a>
+        <a href="#subjects">教科一覧</a>
+        <a href="#about">Metaxerについて</a>
+    </nav>
+
+    <button class="admin-button" onclick="adminLogin()">
+        管理者ログイン
+    </button>
+</header>
+
+<main>
+
+    <!-- ホーム画面 -->
+    <section id="homePage">
+
+        <section class="hero">
+            <div class="hero-content">
+                <p class="hero-label">THE NEW WAY TO LEARN</p>
+
+                <h1>
+                    学びを、<br>
+                    もっと<span>自由に。</span>
+                </h1>
+
+                <p class="hero-description">
+                    自分のペースで、理解するまで。<br>
+                    Metaxerは新しい学習体験を提供します。
+                </p>
+
+                <button class="primary-button" onclick="scrollToSubjects()">
+                    学習を始める <span>→</span>
+                </button>
+            </div>
+
+            <div class="hero-decoration">
+                <div class="decoration-circle"></div>
+                <div class="decoration-text">M.</div>
+                <div class="decoration-small">LEARN<br>YOUR WAY</div>
+            </div>
+        </section>
+
+        <section class="subject-section" id="subjects">
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">SUBJECTS</p>
+                    <h2>教科を選択する</h2>
+                </div>
+                <p class="section-description">
+                    学習したい教科を選んでください。
+                </p>
+            </div>
+
+            <div class="subject-grid">
+
+                <button class="subject-card" onclick="selectSubject('国語')">
+                    <span class="subject-number">01</span>
+                    <span class="subject-icon">文</span>
+                    <strong>国語</strong>
+                    <span class="subject-en">JAPANESE</span>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="subject-card" onclick="selectSubject('数学')">
+                    <span class="subject-number">02</span>
+                    <span class="subject-icon">＋</span>
+                    <strong>数学</strong>
+                    <span class="subject-en">MATHEMATICS</span>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="subject-card" onclick="selectSubject('英語')">
+                    <span class="subject-number">03</span>
+                    <span class="subject-icon">A</span>
+                    <strong>英語</strong>
+                    <span class="subject-en">ENGLISH</span>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="subject-card" onclick="selectSubject('理科')">
+                    <span class="subject-number">04</span>
+                    <span class="subject-icon">⚗</span>
+                    <strong>理科</strong>
+                    <span class="subject-en">SCIENCE</span>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+                <button class="subject-card" onclick="selectSubject('社会')">
+                    <span class="subject-number">05</span>
+                    <span class="subject-icon">地</span>
+                    <strong>社会</strong>
+                    <span class="subject-en">SOCIAL STUDIES</span>
+                    <span class="card-arrow">↗</span>
+                </button>
+
+            </div>
+        </section>
+
+        <section class="quick-search">
+            <div>
+                <p class="section-label">QUICK ACCESS</p>
+                <h2>学年から探す</h2>
+                <p>教科と学年を選択して、学習したい単元を探せます。</p>
+            </div>
+
+            <div class="search-controls">
+                <select id="quickSubject">
+                    <option value="">教科を選択</option>
+                    <option value="国語">国語</option>
+                    <option value="数学">数学</option>
+                    <option value="英語">英語</option>
+                    <option value="理科">理科</option>
+                    <option value="社会">社会</option>
+                </select>
+
+                <select id="quickGrade">
+                    <option value="">学年を選択</option>
+                    <option value="1">中学1年</option>
+                    <option value="2">中学2年</option>
+                    <option value="3">中学3年</option>
+                </select>
+
+                <button class="primary-button" onclick="quickSearch()">
+                    検索する →
+                </button>
+            </div>
+        </section>
+
+        <section class="feature-section" id="about">
+            <p class="section-label">LEARNING STYLE</p>
+            <h2>学び方は、ひとつじゃない。</h2>
+
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <span class="feature-number">01</span>
+                    <h3>学ぶ</h3>
+                    <p>教材を読み、知識や考え方を身につける。</p>
+                </article>
+
+                <article class="feature-card">
+                    <span class="feature-number">02</span>
+                    <h3>解く</h3>
+                    <p>問題に挑戦して、自分の理解度を確かめる。</p>
+                </article>
+
+                <article class="feature-card">
+                    <span class="feature-number">03</span>
+                    <h3>深める</h3>
+                    <p>何度も学習して、知識を確かなものにする。</p>
+                </article>
+            </div>
+        </section>
+
+    </section>
+
+    <!-- 学年選択画面 -->
+    <section id="gradePage" class="sub-page hidden">
+        <button class="back-button" onclick="showHome()">← ホームに戻る</button>
+
+        <p class="section-label">SELECT GRADE</p>
+        <h1 class="page-title"><span id="gradeSubjectName"></span> の学習</h1>
+        <p class="page-description">学習する学年を選択してください。</p>
+
+        <div class="grade-grid">
+            <button class="grade-card" onclick="selectGrade(1)">
+                <span>01</span>
+                <strong>中学1年</strong>
+                <small>GRADE 7</small>
+                <b>→</b>
+            </button>
+
+            <button class="grade-card" onclick="selectGrade(2)">
+                <span>02</span>
+                <strong>中学2年</strong>
+                <small>GRADE 8</small>
+                <b>→</b>
+            </button>
+
+            <button class="grade-card" onclick="selectGrade(3)">
+                <span>03</span>
+                <strong>中学3年</strong>
+                <small>GRADE 9</small>
+                <b>→</b>
+            </button>
+        </div>
+    </section>
+
+    <!-- 単元選択画面 -->
+    <section id="unitPage" class="sub-page hidden">
+        <button class="back-button" onclick="showGradePage()">← 学年選択に戻る</button>
+
+        <p class="section-label">SELECT UNIT</p>
+        <h1 class="page-title" id="unitPageTitle">単元一覧</h1>
+        <p class="page-description">学習したい単元を選択してください。</p>
+
+        <div id="unitList" class="unit-list"></div>
+    </section>
+
+    <!-- 学習方法選択画面 -->
+    <section id="studyPage" class="sub-page hidden">
+        <button class="back-button" onclick="showUnitPage()">← 単元一覧に戻る</button>
+
+        <p class="section-label">START LEARNING</p>
+        <h1 class="page-title" id="studyPageTitle">単元名</h1>
+        <p class="page-description">学習方法を選択してください。</p>
+
+        <div class="study-choice-grid">
+            <button class="study-choice" onclick="openLearning()">
+                <span class="choice-icon">01</span>
+                <strong>学ぶ</strong>
+                <p>教材を読んで、知識を身につける。</p>
+                <span class="choice-arrow">→</span>
+            </button>
+
+            <button class="study-choice" onclick="openQuestions()">
+                <span class="choice-icon">02</span>
+                <strong>解く</strong>
+                <p>問題に挑戦して、理解度を確認する。</p>
+                <span class="choice-arrow">→</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- 学ぶ画面 -->
+    <section id="learningPage" class="sub-page hidden">
+        <button class="back-button" onclick="showStudyPage()">← 戻る</button>
+
+        <p class="section-label">LEARNING MATERIAL</p>
+        <h1 class="page-title" id="learningTitle">学ぶ</h1>
+
+        <div class="coming-soon">
+            <span>01</span>
+            <h2>教材を準備中です。</h2>
+            <p>この場所に管理者が作成した教材が表示されます。</p>
+        </div>
+    </section>
+
+    <!-- 解く画面 -->
+    <section id="questionsPage" class="sub-page hidden">
+        <button class="back-button" onclick="showStudyPage()">← 戻る</button>
+
+        <p class="section-label">PRACTICE</p>
+        <h1 class="page-title" id="questionsTitle">問題演習</h1>
+
+        <div class="coming-soon">
+            <span>02</span>
+            <h2>問題を準備中です。</h2>
+            <p>この場所に管理者が作成した問題が表示されます。</p>
+        </div>
+    </section>
+
+</main>
+
+<footer class="footer">
+    <a href="#" class="logo" onclick="showHome(); return false;">
+        Metaxer<span class="logo-dot">.</span>
+    </a>
+    <p>LEARN YOUR WAY.</p>
+    <small>© 2026 Metaxer. All Rights Reserved.</small>
+</footer>
+
+</body>
+</html>

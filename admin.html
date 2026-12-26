@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理者ログイン | Metaxer</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<header class="header">
+    <a href="index.html" class="logo">Metaxer<span>.</span></a>
+    <span class="header-label">ADMINISTRATION</span>
+</header>
+
+<main class="container">
+
+    <!-- ログイン -->
+    <section id="loginSection" class="panel login-panel">
+        <div class="eyebrow">ADMINISTRATOR</div>
+        <h1>管理者ログイン</h1>
+        <p class="description">Metaxerの管理者専用ページです。</p>
+
+        <form id="loginForm">
+            <label for="email">メールアドレス</label>
+            <input id="email" type="email" required autocomplete="username">
+
+            <label for="password">パスワード</label>
+            <input id="password" type="password" required autocomplete="current-password">
+
+            <button type="submit" class="primary-button">ログイン</button>
+        </form>
+
+        <p id="loginMessage" class="message" role="status"></p>
+    </section>
+
+    <!-- 管理画面 -->
+    <section id="adminSection" hidden>
+
+        <div class="admin-heading">
+            <div>
+                <div class="eyebrow">CONTROL PANEL</div>
+                <h1>問題管理</h1>
+                <p class="description">Metaxerの問題を作成・管理できます。</p>
+            </div>
+            <button id="logoutButton" class="secondary-button">ログアウト</button>
+        </div>
+
+        <div class="panel">
+            <div class="section-heading">
+                <h2 id="editorTitle">新しい問題を作成</h2>
+                <span class="admin-tag">ADMIN</span>
+            </div>
+
+            <form id="questionForm">
+
+                <input type="hidden" id="questionId">
+
+                <div class="form-grid">
+                    <div>
+                        <label for="subject">教科</label>
+                        <select id="subject" required>
+                            <option value="国語">国語</option>
+                            <option value="数学">数学</option>
+                            <option value="英語">英語</option>
+                            <option value="理科">理科</option>
+                            <option value="社会">社会</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="grade">学年</label>
+                        <select id="grade" required>
+                            <option value="1">中学1年</option>
+                            <option value="2">中学2年</option>
+                            <option value="3">中学3年</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label for="unit">単元名</label>
+                <input id="unit" type="text" placeholder="例：正負の数" required>
+
+                <label for="questionText">問題文</label>
+                <textarea id="questionText" rows="5" required
+                    placeholder="問題文を入力してください"></textarea>
+
+                <label for="answerType">回答方式</label>
+                <select id="answerType">
+                    <option value="text">記述式</option>
+                    <option value="choice">選択式</option>
+                </select>
+
+                <div id="optionsArea" hidden>
+                    <label for="options">選択肢（1行につき1つ）</label>
+                    <textarea id="options" rows="5"
+                        placeholder="選択肢A&#10;選択肢B&#10;選択肢C&#10;選択肢D"></textarea>
+                </div>
+
+                <label for="correctAnswer">正解</label>
+                <input id="correctAnswer" type="text" required
+                    placeholder="正解を入力してください">
+
+                <label class="checkbox-label">
+                    <input type="checkbox" id="acceptHiragana">
+                    ひらがなでの回答も正解にする
+                </label>
+
+                <label for="explanation">解説</label>
+                <textarea id="explanation" rows="4"
+                    placeholder="解説を入力してください"></textarea>
+
+                <label for="questionImage">問題画像</label>
+                <input id="questionImage" type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif">
+                <p class="help">PNG・JPEG・WebP・GIF、最大5MB</p>
+
+                <div id="currentImage"></div>
+
+                <label class="checkbox-label">
+                    <input type="checkbox" id="isPublished">
+                    保存後に公開する
+                </label>
+
+                <div class="button-row">
+                    <button type="submit" class="primary-button" id="saveButton">
+                        問題を保存
+                    </button>
+                    <button type="button" id="cancelEditButton"
+                        class="secondary-button" hidden>
+                        編集をキャンセル
+                    </button>
+                </div>
+
+                <p id="questionMessage" class="message" role="status"></p>
+            </form>
+        </div>
+
+        <div class="panel">
+            <div class="section-heading">
+                <h2>登録済みの問題</h2>
+                <button id="reloadButton" class="secondary-button">再読み込み</button>
+            </div>
+            <div id="questionList">
+                読み込み中...
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>© Metaxer</p>
+</footer>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
