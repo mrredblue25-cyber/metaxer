@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Learning Editor | Metaxer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/learning-editor.css">
+</head>
+<body>
+
+<header class="editor-header">
+    <a href="admin.html" class="brand">
+        Meta<span>x</span>er<span class="brand-dot">.</span>
+    </a>
+
+    <div class="header-center">
+        <span class="editor-label">LEARNING EDITOR</span>
+        <span id="saveStatus" class="save-status">未保存</span>
+    </div>
+
+    <div class="header-actions">
+        <button type="button" id="saveButton" class="save-button">
+            保存する
+        </button>
+        <a href="admin.html" class="exit-button">管理画面へ戻る</a>
+    </div>
+</header>
+
+<main class="editor-layout">
+
+    <!-- 左側：Book管理 -->
+    <aside class="sidebar">
+
+        <div class="sidebar-heading">
+            <div>
+                <p class="eyebrow">YOUR LIBRARY</p>
+                <h2>教材一覧</h2>
+            </div>
+
+            <button type="button" id="newBookButton" class="new-book-button">
+                ＋
+            </button>
+        </div>
+
+        <div id="bookList" class="book-list">
+            <p class="empty-message">教材を読み込んでいます...</p>
+        </div>
+
+    </aside>
+
+    <!-- メイン編集エリア -->
+    <section class="workspace">
+
+        <!-- Book未選択 -->
+        <div id="welcomeScreen" class="welcome-screen">
+            <div class="welcome-mark">M.</div>
+            <p class="eyebrow">METAXER LEARNING EDITOR</p>
+            <h1>教材を、つくる。</h1>
+            <p>
+                新しいBookを作成するか、<br>
+                左側の教材一覧から編集するBookを選択してください。
+            </p>
+            <button type="button" id="welcomeNewBookButton" class="primary-button">
+                新しいBookを作成
+            </button>
+        </div>
+
+        <!-- Book編集 -->
+        <div id="editorScreen" class="editor-screen" hidden>
+
+            <div class="book-information">
+                <div class="book-information-main">
+                    <p id="bookCategory" class="eyebrow"></p>
+                    <input
+                        type="text"
+                        id="bookTitle"
+                        class="book-title-input"
+                        placeholder="Bookのタイトル"
+                        maxlength="120"
+                    >
+                </div>
+
+                <button type="button" id="publishButton" class="publish-button">
+                    非公開
+                </button>
+            </div>
+
+            <!-- 書式ツールバー -->
+            <div class="toolbar">
+
+                <div class="toolbar-group">
+                    <button type="button" class="tool-button" data-command="bold" title="太字">
+                        <strong>B</strong>
+                    </button>
+
+                    <button type="button" class="tool-button" data-command="italic" title="斜体">
+                        <em>I</em>
+                    </button>
+                </div>
+
+                <span class="toolbar-divider"></span>
+
+                <div class="toolbar-group color-group">
+                    <label for="textColor" class="color-label" title="文字色">
+                        <span class="color-icon">A</span>
+                        <span class="color-underline"></span>
+                    </label>
+                    <input type="color" id="textColor" value="#222222">
+                </div>
+
+                <span class="toolbar-divider"></span>
+
+                <div class="toolbar-group">
+                    <button type="button" class="tool-button" data-command="removeFormat" title="書式を解除">
+                        <span class="clear-format">Tx</span>
+                    </button>
+                </div>
+
+                <span class="toolbar-divider"></span>
+
+                <div class="toolbar-group">
+                    <button type="button" id="undoButton" class="tool-button" title="元に戻す">
+                        ↶
+                    </button>
+                    <button type="button" id="redoButton" class="tool-button" title="やり直す">
+                        ↷
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- ページ編集 -->
+            <div class="document-area">
+
+                <div class="page-heading">
+                    <div>
+                        <p class="eyebrow">CURRENT PAGE</p>
+                        <input
+                            type="text"
+                            id="pageTitle"
+                            class="page-title-input"
+                            placeholder="ページタイトル"
+                            maxlength="120"
+                        >
+                    </div>
+
+                    <span id="pageNumberLabel" class="page-number-label">
+                        PAGE 01
+                    </span>
+                </div>
+
+                <div
+                    id="documentEditor"
+                    class="document-editor"
+                    contenteditable="true"
+                    spellcheck="false"
+                    data-placeholder="ここから教材を作成しましょう。&#10;&#10;文章を入力して、自由に改行できます。"
+                ></div>
+
+                <div class="document-footer">
+                    <span>METAXER DOCUMENT</span>
+                    <span id="characterCount">0 文字</span>
+                </div>
+
+            </div>
+
+            <!-- ページ管理 -->
+            <div class="page-management">
+
+                <div class="page-management-heading">
+                    <div>
+                        <p class="eyebrow">BOOK STRUCTURE</p>
+                        <h3>ページ構成</h3>
+                    </div>
+
+                    <button type="button" id="addPageButton" class="add-page-button">
+                        ＋ ページを追加
+                    </button>
+                </div>
+
+                <div id="pageList" class="page-list"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Book作成ダイアログ -->
+<div id="bookModal" class="modal-backdrop" hidden>
+
+    <div class="modal">
+
+        <div class="modal-heading">
+            <div>
+                <p class="eyebrow">NEW MATERIAL</p>
+                <h2>新しいBookを作成</h2>
+            </div>
+
+            <button type="button" id="closeModalButton" class="close-modal">
+                ×
+            </button>
+        </div>
+
+        <form id="bookForm">
+
+            <label for="newBookTitle">Bookのタイトル</label>
+            <input
+                type="text"
+                id="newBookTitle"
+                maxlength="120"
+                placeholder="例：正の数・負の数 基本編"
+                required
+            >
+
+            <label for="newBookSubject">教科</label>
+            <select id="newBookSubject" required>
+                <option value="">教科を選択</option>
+                <option value="国語">国語</option>
+                <option value="数学">数学</option>
+                <option value="英語">英語</option>
+                <option value="理科">理科</option>
+                <option value="社会">社会</option>
+            </select>
+
+            <label for="newBookGrade">学年</label>
+            <select id="newBookGrade" required>
+                <option value="">学年を選択</option>
+                <option value="1">中学1年</option>
+                <option value="2">中学2年</option>
+                <option value="3">中学3年</option>
+            </select>
+
+            <label for="newBookUnit">単元</label>
+            <select id="newBookUnit" required disabled>
+                <option value="">先に教科と学年を選択してください</option>
+            </select>
+
+            <p id="modalMessage" class="modal-message"></p>
+
+            <button type="submit" id="createBookButton" class="primary-button modal-submit">
+                Bookを作成する
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script type="module" src="js/learning-editor.js"></script>
+
+</body>
+</html>
