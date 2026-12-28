@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -148,6 +147,11 @@ input[type="file"] {
     background: #ddd;
 }
 
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
 .login-panel .primary-button {
     width: 100%;
     margin-top: 25px;
@@ -176,6 +180,7 @@ input[type="file"] {
     color: var(--gray);
     font-size: 12px;
     margin-top: 7px;
+    line-height: 1.7;
 }
 
 .button-row,
@@ -277,6 +282,88 @@ input[type="file"] {
     border-radius: 8px;
 }
 
+/* 複数問題作成 */
+
+.form-subtitle {
+    font-size: 15px;
+    margin: 28px 0 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.count-control {
+    display: grid;
+    grid-template-columns: minmax(120px, 180px) auto;
+    align-items: end;
+    gap: 15px;
+}
+
+.count-control label {
+    margin-top: 10px;
+}
+
+.count-control button {
+    margin-bottom: 0;
+}
+
+.question-card {
+    border: 1px solid #e3e3e3;
+    border-radius: 12px;
+    padding: 23px;
+    margin-top: 22px;
+    background: #fff;
+}
+
+.question-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.question-card-heading h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.question-number {
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.question-card label {
+    margin-top: 17px;
+}
+
+.question-card .question-options[hidden] {
+    display: none !important;
+}
+
+.question-card .current-image img {
+    max-width: 180px;
+    max-height: 140px;
+    object-fit: contain;
+    margin-top: 12px;
+    border-radius: 8px;
+}
+
+.batch-footer {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.batch-footer .checkbox-label {
+    margin-top: 0;
+}
+
+.batch-footer .checkbox-label input {
+    flex-shrink: 0;
+}
+
 footer {
     text-align: center;
     color: #999;
@@ -312,5 +399,26 @@ footer {
 
     h1 {
         font-size: 25px;
+    }
+
+    .count-control {
+        grid-template-columns: 1fr;
+    }
+
+    .count-control button {
+        width: 100%;
+    }
+
+    .question-card {
+        padding: 16px;
+    }
+
+    .button-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .button-row button {
+        width: 100%;
     }
 }

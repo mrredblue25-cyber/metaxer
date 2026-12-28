@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -16,7 +15,6 @@
 
 <main class="container">
 
-    <!-- ログイン -->
     <section id="loginSection" class="panel login-panel">
         <div class="eyebrow">ADMINISTRATOR</div>
         <h1>管理者ログイン</h1>
@@ -35,7 +33,6 @@
         <p id="loginMessage" class="message" role="status"></p>
     </section>
 
-    <!-- 管理画面 -->
     <section id="adminSection" hidden>
 
         <div class="admin-heading">
@@ -48,6 +45,7 @@
         </div>
 
         <div class="panel">
+
             <div class="section-heading">
                 <h2 id="editorTitle">新しい問題を作成</h2>
                 <span class="admin-tag">ADMIN</span>
@@ -56,6 +54,8 @@
             <form id="questionForm">
 
                 <input type="hidden" id="questionId">
+
+                <h3 class="form-subtitle">共通設定</h3>
 
                 <div class="form-grid">
                     <div>
@@ -82,55 +82,52 @@
                 <label for="unit">単元名</label>
                 <input id="unit" type="text" placeholder="例：正負の数" required>
 
-                <label for="questionText">問題文</label>
-                <textarea id="questionText" rows="5" required
-                    placeholder="問題文を入力してください"></textarea>
+                <div id="batchSettings">
+                    <h3 class="form-subtitle">問題数の設定</h3>
 
-                <label for="answerType">回答方式</label>
-                <select id="answerType">
-                    <option value="text">記述式</option>
-                    <option value="choice">選択式</option>
-                </select>
+                    <div class="count-control">
+                        <div>
+                            <label for="questionCount">作成する問題数</label>
+                            <input
+                                id="questionCount"
+                                type="number"
+                                min="1"
+                                max="50"
+                                value="1"
+                                required
+                            >
+                        </div>
 
-                <div id="optionsArea" hidden>
-                    <label for="options">選択肢（1行につき1つ）</label>
-                    <textarea id="options" rows="5"
-                        placeholder="選択肢A&#10;選択肢B&#10;選択肢C&#10;選択肢D"></textarea>
+                        <button type="button" id="generateQuestionsButton"
+                            class="primary-button">
+                            問題欄を作成
+                        </button>
+                    </div>
+
+                    <p class="help">
+                        1回につき最大50問まで作成できます。
+                        問題欄を作成すると、指定した数だけ入力欄が表示されます。
+                    </p>
                 </div>
 
-                <label for="correctAnswer">正解</label>
-                <input id="correctAnswer" type="text" required
-                    placeholder="正解を入力してください">
+                <div id="questionCards"></div>
 
-                <label class="checkbox-label">
-                    <input type="checkbox" id="acceptHiragana">
-                    ひらがなでの回答も正解にする
-                </label>
+                <div class="batch-footer">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="isPublished">
+                        保存後に公開する（すべての問題に適用）
+                    </label>
 
-                <label for="explanation">解説</label>
-                <textarea id="explanation" rows="4"
-                    placeholder="解説を入力してください"></textarea>
+                    <div class="button-row">
+                        <button type="submit" class="primary-button" id="saveButton">
+                            問題をまとめて保存
+                        </button>
 
-                <label for="questionImage">問題画像</label>
-                <input id="questionImage" type="file"
-                    accept="image/png,image/jpeg,image/webp,image/gif">
-                <p class="help">PNG・JPEG・WebP・GIF、最大5MB</p>
-
-                <div id="currentImage"></div>
-
-                <label class="checkbox-label">
-                    <input type="checkbox" id="isPublished">
-                    保存後に公開する
-                </label>
-
-                <div class="button-row">
-                    <button type="submit" class="primary-button" id="saveButton">
-                        問題を保存
-                    </button>
-                    <button type="button" id="cancelEditButton"
-                        class="secondary-button" hidden>
-                        編集をキャンセル
-                    </button>
+                        <button type="button" id="cancelEditButton"
+                            class="secondary-button" hidden>
+                            編集をキャンセル
+                        </button>
+                    </div>
                 </div>
 
                 <p id="questionMessage" class="message" role="status"></p>
@@ -142,6 +139,7 @@
                 <h2>登録済みの問題</h2>
                 <button id="reloadButton" class="secondary-button">再読み込み</button>
             </div>
+
             <div id="questionList">
                 読み込み中...
             </div>
