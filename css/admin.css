@@ -422,3 +422,35 @@ footer {
         width: 100%;
     }
 }
+#collectionTitle,
+#unit {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+}
+
+.question-collection-item {
+    border: 1px solid #dedede;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+.question-collection-item > h3 {
+    margin-top: 0;
+}
+
+.question-collection-item .question-item {
+    border-top: 1px solid #e5e5e5;
+    padding: 14px 0;
+}
+
+.question-collection-item .question-item:last-child {
+    padding-bottom: 0;
+}
+
+.question-collection-item .question-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}

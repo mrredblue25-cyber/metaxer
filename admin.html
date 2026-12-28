@@ -39,7 +39,7 @@
             <div>
                 <div class="eyebrow">CONTROL PANEL</div>
                 <h1>問題管理</h1>
-                <p class="description">Metaxerの問題を作成・管理できます。</p>
+                <p class="description">問題集を作成・管理できます。</p>
             </div>
             <button id="logoutButton" class="secondary-button">ログアウト</button>
         </div>
@@ -47,7 +47,7 @@
         <div class="panel">
 
             <div class="section-heading">
-                <h2 id="editorTitle">新しい問題を作成</h2>
+                <h2 id="editorTitle">新しい問題集を作成</h2>
                 <span class="admin-tag">ADMIN</span>
             </div>
 
@@ -55,7 +55,16 @@
 
                 <input type="hidden" id="questionId">
 
-                <h3 class="form-subtitle">共通設定</h3>
+                <h3 class="form-subtitle">問題集の設定</h3>
+
+                <label for="collectionTitle">問題集の題名</label>
+                <input
+                    id="collectionTitle"
+                    type="text"
+                    maxlength="120"
+                    placeholder="例：正負の数 基礎問題集"
+                    required
+                >
 
                 <div class="form-grid">
                     <div>
@@ -80,7 +89,7 @@
                 </div>
 
                 <label for="unit">単元名</label>
-                <input id="unit" type="text" placeholder="例：正負の数" required>
+                <select id="unit" required></select>
 
                 <div id="batchSettings">
                     <h3 class="form-subtitle">問題数の設定</h3>
@@ -98,15 +107,18 @@
                             >
                         </div>
 
-                        <button type="button" id="generateQuestionsButton"
-                            class="primary-button">
+                        <button
+                            type="button"
+                            id="generateQuestionsButton"
+                            class="primary-button"
+                        >
                             問題欄を作成
                         </button>
                     </div>
 
                     <p class="help">
-                        1回につき最大50問まで作成できます。
-                        問題欄を作成すると、指定した数だけ入力欄が表示されます。
+                        1つの問題集につき最大50問まで登録できます。
+                        生成した問題はすべて同じ問題集に登録されます。
                     </p>
                 </div>
 
@@ -120,11 +132,15 @@
 
                     <div class="button-row">
                         <button type="submit" class="primary-button" id="saveButton">
-                            問題をまとめて保存
+                            問題集を保存
                         </button>
 
-                        <button type="button" id="cancelEditButton"
-                            class="secondary-button" hidden>
+                        <button
+                            type="button"
+                            id="cancelEditButton"
+                            class="secondary-button"
+                            hidden
+                        >
                             編集をキャンセル
                         </button>
                     </div>
@@ -136,13 +152,13 @@
 
         <div class="panel">
             <div class="section-heading">
-                <h2>登録済みの問題</h2>
-                <button id="reloadButton" class="secondary-button">再読み込み</button>
+                <h2>登録済みの問題集</h2>
+                <button id="reloadButton" class="secondary-button">
+                    再読み込み
+                </button>
             </div>
 
-            <div id="questionList">
-                読み込み中...
-            </div>
+            <div id="questionList">読み込み中...</div>
         </div>
 
     </section>

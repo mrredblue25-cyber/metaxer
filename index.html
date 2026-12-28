@@ -263,15 +263,34 @@
 
     <!-- 解く画面 -->
 <section id="questionsPage" class="sub-page hidden">
-    <button class="back-button" onclick="showStudyPage()">
-        ← 戻る
-    </button>
+    <button class="back-button" onclick="showStudyPage()">← 戻る</button>
 
     <p class="section-label">PRACTICE</p>
     <h1 class="page-title" id="questionsTitle">問題演習</h1>
 
-    <div id="questionsContent">
-        <p class="question-loading">問題を読み込んでいます...</p>
+    <div id="questionSets">
+        問題集を読み込んでいます...
+    </div>
+
+    <div id="practiceArea" hidden>
+        <button type="button" id="backToQuestionSets" class="back-button">
+            ← 問題集一覧に戻る
+        </button>
+
+        <h2 id="practiceCollectionTitle"></h2>
+        <p id="practiceProgress"></p>
+        <div id="practiceQuestion"></div>
+        <div id="practiceAnswerArea"></div>
+
+        <button type="button" id="checkAnswerButton" class="primary-button">
+            回答する
+        </button>
+
+        <div id="practiceFeedback" aria-live="polite"></div>
+
+        <button type="button" id="nextQuestionButton" class="primary-button" hidden>
+            次の問題へ
+        </button>
     </div>
 </section>
 
@@ -284,6 +303,6 @@
     <p>LEARN YOUR WAY.</p>
     <small>© 2026 Metaxer. All Rights Reserved.</small>
 </footer>
-
+<script type="module" src="js/public-questions.js"></script>
 </body>
 </html>
