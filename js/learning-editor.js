@@ -416,6 +416,9 @@ function renderCurrentPage() {
     if (!page) return;
 
     pageTitle.value = page.title || "";
+    savedRange = null;
+    savedSelection = null;
+    clearImageSelection();
     documentEditor.innerHTML = page.content_html || "";
     initializePageCanvas();
 
@@ -959,6 +962,37 @@ document.querySelectorAll("[data-command]").forEach(button => {
     });
 });
 
+
+/* =====================================
+   フォント・文字サイズ
+===================================== */
+
+const fontFamilySelect = document.getElementById("fontFamilySelect");
+const fontSizeSelect = document.getElementById("fontSizeSelect");
+
+function applyEditorCommand(command, value = null) {
+    documentEditor.focus();
+    restoreSelection(savedRange);
+    document.execCommand(command, false, value);
+    savedRange = saveSelection();
+    updateCharacterCount();
+    markDirty();
+}
+
+[fontFamilySelect, fontSizeSelect].forEach(control => {
+    control.addEventListener("mousedown", () => {
+        savedRange = saveSelection();
+    });
+});
+
+fontFamilySelect.addEventListener("change", () => {
+    applyEditorCommand("fontName", fontFamilySelect.value);
+});
+
+fontSizeSelect.addEventListener("change", () => {
+    applyEditorCommand("fontSize", fontSizeSelect.value);
+});
+
 /* =====================================
    文字色
 ===================================== */
@@ -1023,6 +1057,43 @@ pageTitle.addEventListener("input", markDirty);
 bookTitle.addEventListener("input", markDirty);
 
 /* =====================================
+   Enterキー：1回につき1つの改行を挿入
+   contenteditable標準の段落生成に依存しない
+===================================== */
+
+documentEditor.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+
+    event.preventDefault();
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return;
+
+    const range = selection.getRangeAt(0);
+    if (!documentEditor.contains(range.commonAncestorContainer)) return;
+    if (range.commonAncestorContainer === documentEditor) {
+        const pageContent = getPageContent();
+        range.selectNodeContents(pageContent);
+        range.collapse(false);
+    }
+
+    range.deleteContents();
+    const lineBreak = document.createElement("br");
+    const caretNode = document.createTextNode("");
+    range.insertNode(lineBreak);
+    lineBreak.after(caretNode);
+
+    const nextRange = document.createRange();
+    nextRange.setStart(caretNode, 0);
+    nextRange.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(nextRange);
+
+    savedRange = nextRange.cloneRange();
+    updateCharacterCount();
+    markDirty();
+});
+
+/* =====================================
    貼り付け
    外部HTMLをそのまま取り込まない
 ===================================== */
@@ -1030,10 +1101,15 @@ bookTitle.addEventListener("input", markDirty);
 documentEditor.addEventListener("paste", event => {
     event.preventDefault();
 
-    const text = event.clipboardData.getData("text/plain");
+    const text = event.clipboardData.getData("text/plain").replace(/\r\n?/g, "\n");
+    const escapeHtml = value => value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;");
+    const html = text.split("\n").map(escapeHtml).join("<br>");
 
-    document.execCommand("insertText", false, text);
-
+    document.execCommand("insertHTML", false, html);
     updateCharacterCount();
     markDirty();
 });
@@ -1091,15 +1167,11 @@ window.addEventListener("beforeunload", event => {
    レイアウト・画像編集機能
 ===================================== */
 
-const insertMenuButton = document.getElementById("insertMenuButton");
-const insertMenu = document.getElementById("insertMenu");
 const insertImageButton = document.getElementById("insertImageButton");
 const imageFileInput = document.getElementById("imageFileInput");
 const pageWidthSelect = document.getElementById("pageWidthSelect");
 const lineSpacingSelect = document.getElementById("lineSpacingSelect");
 const alignmentGuides = document.getElementById("alignmentGuides");
-const topRuler = document.getElementById("topRuler");
-const leftRuler = document.getElementById("leftRuler");
 
 let savedSelection = null;
 let activeImage = null;
@@ -1121,15 +1193,14 @@ function initializePageCanvas() {
     }
 
     const width = pageContent.dataset.pageWidth || "760";
-    const spacing = pageContent.dataset.lineSpacing || "2";
+    const spacing = pageContent.dataset.lineSpacing || "1.8";
 
     pageWidthSelect.value = ["640", "760", "900", "100%"].includes(width)
         ? width : "760";
     lineSpacingSelect.value = ["1.4", "1.6", "1.8", "2", "2.2", "2.5"].includes(spacing)
-        ? spacing : "2";
+        ? spacing : "1.8";
 
     applyPageLayout();
-    refreshRulers();
     normalizeImageObjects();
 }
 
@@ -1149,35 +1220,8 @@ function applyPageLayout() {
     pageContent.style.maxWidth = width === "100%" ? "100%" : `${width}px`;
     pageContent.style.lineHeight = spacing;
 
-    refreshRulers();
 }
 
-function refreshRulers() {
-    if (!topRuler || !leftRuler) return;
-
-    const width = documentEditor.clientWidth || 760;
-    const height = Math.max(documentEditor.scrollHeight, 540);
-    const step = 50;
-
-    topRuler.replaceChildren();
-    leftRuler.replaceChildren();
-
-    for (let x = 0; x <= width; x += step) {
-        const tick = document.createElement("span");
-        tick.className = "ruler-tick horizontal";
-        tick.style.left = `${x}px`;
-        tick.textContent = x % 100 === 0 ? String(x) : "";
-        topRuler.appendChild(tick);
-    }
-
-    for (let y = 0; y <= height; y += step) {
-        const tick = document.createElement("span");
-        tick.className = "ruler-tick vertical";
-        tick.style.top = `${y}px`;
-        tick.textContent = y % 100 === 0 ? String(y) : "";
-        leftRuler.appendChild(tick);
-    }
-}
 
 function rememberEditorSelection() {
     const selection = window.getSelection();
@@ -1450,8 +1494,7 @@ async function insertUploadedImage(file) {
         selectImage(frame);
         markDirty();
         updateCharacterCount();
-        refreshRulers();
-        setSaveStatus("画像を追加しました", "");
+            setSaveStatus("画像を追加しました", "");
     } catch (error) {
         console.error(error);
         setSaveStatus("画像のアップロードに失敗しました", "");
@@ -1459,13 +1502,27 @@ async function insertUploadedImage(file) {
     }
 }
 
-insertMenuButton.addEventListener("click", () => {
-    insertMenu.hidden = !insertMenu.hidden;
+// リボンのタブ切り替え
+const ribbonTabs = [...document.querySelectorAll(".ribbon-tab")];
+const ribbonPanels = [...document.querySelectorAll(".ribbon-panel")];
+
+ribbonTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        ribbonTabs.forEach(item => {
+            const active = item === tab;
+            item.classList.toggle("active", active);
+            item.setAttribute("aria-selected", String(active));
+        });
+        ribbonPanels.forEach(panel => {
+            const active = panel.id === tab.dataset.panel;
+            panel.classList.toggle("active", active);
+            panel.hidden = !active;
+        });
+    });
 });
 
 insertImageButton.addEventListener("click", () => {
     rememberEditorSelection();
-    insertMenu.hidden = true;
     imageFileInput.click();
 });
 
@@ -1489,7 +1546,6 @@ documentEditor.addEventListener("mouseup", rememberEditorSelection);
 documentEditor.addEventListener("keyup", rememberEditorSelection);
 documentEditor.addEventListener("input", () => {
     normalizeImageObjects();
-    refreshRulers();
 });
 
 documentEditor.addEventListener("pointerdown", event => {
@@ -1537,7 +1593,6 @@ document.addEventListener("pointermove", event => {
         );
         setImagePosition(state.frame, proposed.left, proposed.top);
     }
-    refreshRulers();
 });
 
 document.addEventListener("pointerup", () => {
@@ -1546,7 +1601,6 @@ document.addEventListener("pointerup", () => {
     imageDragState = null;
     clearGuides();
     markDirty();
-    refreshRulers();
     movedFrame.classList.add("image-selected");
 });
 
@@ -1554,7 +1608,6 @@ document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
         clearImageSelection();
         clearGuides();
-        insertMenu.hidden = true;
     }
     if ((event.key === "Delete" || event.key === "Backspace") &&
         selectedImages.size > 0 &&
@@ -1618,11 +1671,8 @@ document.getElementById("distributeImagesButton").addEventListener("click", () =
     markDirty();
 });
 
-document.addEventListener("click", event => {
-    if (!event.target.closest(".insert-group")) insertMenu.hidden = true;
-});
 
-window.addEventListener("resize", refreshRulers);
+
 
 /* =====================================
    Start

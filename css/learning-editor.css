@@ -345,90 +345,7 @@ button {
     color: #39835c;
 }
 
-/* Toolbar */
-
-.toolbar {
-    min-height: 54px;
-    padding: 7px 12px;
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 7px 7px 0 0;
-}
-
-.toolbar-group {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.tool-button {
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border: none;
-    border-radius: 5px;
-    background: transparent;
-    color: #444;
-    font-size: 19px;
-}
-
-.tool-button:hover {
-    background: #f2f2f2;
-}
-
-.tool-button:active {
-    background: #ffe8d9;
-    color: var(--accent-dark);
-}
-
-.toolbar-divider {
-    width: 1px;
-    height: 23px;
-    background: var(--border);
-}
-
-.color-group {
-    position: relative;
-}
-
-.color-label {
-    width: 34px;
-    height: 34px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.color-icon {
-    font-size: 17px;
-    font-weight: 800;
-}
-
-.color-underline {
-    width: 17px;
-    height: 3px;
-    margin-top: 1px;
-    background: var(--accent);
-}
-
-#textColor {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.clear-format {
-    font-size: 14px;
-    font-weight: 700;
-}
+/* Toolbar is implemented as a Word-style ribbon below. */
 
 /* Document */
 
@@ -470,40 +387,56 @@ button {
     letter-spacing: 1px;
 }
 
+.document-editor-shell {
+    position: relative;
+    min-width: 0;
+}
+
 .document-editor {
     min-height: 540px;
-    padding: 10px 0;
+    padding: 18px 22px;
+    overflow: auto;
     outline: none;
+    border: 1px solid #e5e5e5;
+    background: #fff;
     color: #222;
-    font-family: "Noto Sans JP", sans-serif;
+    font-family: "UD デジタル 教科書体 N-R", "HGP教科書体", "Noto Serif JP", serif;
     font-size: 16px;
-    line-height: 2;
+    line-height: 1.8;
     overflow-wrap: anywhere;
-    white-space: pre-wrap;
+    white-space: normal;
 }
 
 .document-editor:empty::before {
     content: attr(data-placeholder);
     color: #b7b7b7;
-    white-space: pre-wrap;
+    white-space: pre-line;
     pointer-events: none;
 }
 
-.document-editor:focus {
-    outline: none;
+.document-editor:focus { outline: none; }
+.document-editor p,
+.document-editor div { margin: 0; }
+.document-editor p + p,
+.document-editor div + div { margin-top: 0; }
+.document-editor strong { font-weight: 800; }
+.document-editor em { font-style: italic; }
+
+.page-content-inner {
+    position: relative;
+    min-height: 500px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 0 24px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    line-height: 1.8;
 }
 
-.document-editor p {
-    margin: 0 0 8px;
-}
-
-.document-editor strong {
-    font-weight: 800;
-}
-
-.document-editor em {
-    font-style: italic;
-}
+.page-content-inner > :first-child { margin-top: 0; }
+.page-content-inner:empty::before { content: attr(data-placeholder); color: #b7b7b7; pointer-events: none; white-space: pre-line; }
+.page-content-inner p,
+.page-content-inner div { margin-top: 0; margin-bottom: 0; }
 
 .document-footer {
     padding-top: 13px;
@@ -751,15 +684,6 @@ button {
         padding: 16px 12px 30px;
     }
 
-    .toolbar {
-        gap: 7px;
-        padding: 6px;
-    }
-
-    .tool-button {
-        width: 30px;
-        height: 30px;
-    }
 
     .document-area {
         padding: 20px 16px;
@@ -795,303 +719,153 @@ button {
 .page-item-select:hover {
     background: transparent;
 }
+
+
 /* =====================================
-   用紙レイアウト・ルーラー・画像配置
+   Word-style ribbon
 ===================================== */
 
-.toolbar {
-    flex-wrap: wrap;
-    position: relative;
-    z-index: 8;
-}
-
-.toolbar-action-button {
-    min-height: 34px;
-    padding: 0 12px;
-    border: 1px solid #f0c3a4;
-    border-radius: 5px;
-    background: #fff7f1;
-    color: var(--accent-dark);
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.toolbar-action-button:hover {
-    background: #ffecdf;
-}
-
-.insert-group {
-    position: relative;
-}
-
-.insert-menu {
-    position: absolute;
-    top: calc(100% + 9px);
-    left: 0;
-    z-index: 30;
-    width: 235px;
-    padding: 8px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
+.ribbon {
+    margin: 0;
+    border: 1px solid #dedede;
+    border-radius: 7px 7px 0 0;
     background: #fff;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
+    box-shadow: 0 2px 5px rgba(0,0,0,.035);
 }
 
-.insert-menu button {
-    width: 100%;
-    padding: 10px 11px;
-    border: 0;
-    border-radius: 5px;
-    background: #fff7f1;
-    color: #a94b17;
-    text-align: left;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.insert-menu button:hover {
-    background: #ffecdf;
-}
-
-.insert-menu p {
-    margin: 8px 4px 3px;
-    color: #888;
-    font-size: 10px;
-    line-height: 1.6;
-}
-
-.layout-controls {
-    gap: 6px;
-    color: #777;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.layout-controls select {
-    height: 32px;
-    padding: 0 22px 0 8px;
-    border: 1px solid #e5e5e5;
-    border-radius: 5px;
-    background: #fff;
-    color: #444;
-    font-size: 11px;
-}
-
-.small-tool {
-    width: auto;
-    min-width: 32px;
-    padding: 0 7px;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.document-area {
-    overflow: hidden;
-}
-
-.editor-ruler-top {
-    height: 25px;
-    margin: 0 0 0 35px;
-    overflow: hidden;
-    border: 1px solid #e8e8e8;
-    border-bottom: 0;
-    background: #fafafa;
-}
-
-.ruler-scale {
-    position: relative;
-    min-width: 100%;
-    height: 100%;
-}
-
-.ruler-tick {
-    position: absolute;
-    color: #999;
-    font-size: 8px;
-    font-weight: 500;
-}
-
-.ruler-tick.horizontal {
-    top: 0;
-    height: 100%;
-    padding-top: 2px;
-    border-left: 1px solid #cfcfcf;
-    padding-left: 3px;
-}
-
-.editor-workspace {
+.ribbon-tabs {
     display: flex;
     align-items: stretch;
-    min-width: 0;
-}
-
-.editor-ruler-left {
-    flex: 0 0 35px;
-    min-height: 540px;
-    overflow: hidden;
-    border: 1px solid #e8e8e8;
-    border-right: 0;
+    gap: 2px;
+    min-height: 43px;
+    padding: 0 12px;
+    border-bottom: 1px solid #e6e6e6;
     background: #fafafa;
 }
 
-.ruler-tick.vertical {
-    left: 0;
-    width: 100%;
-    height: 1px;
-    padding: 2px 0 0 5px;
-    border-top: 1px solid #cfcfcf;
+.ribbon-tab {
+    position: relative;
+    min-width: 68px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #555;
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.document-editor-shell {
-    position: relative;
-    flex: 1 1 auto;
+.ribbon-tab:hover { background: #f0f0f0; }
+.ribbon-tab.active { color: var(--accent-dark); background: #fff; }
+.ribbon-tab.active::after {
+    position: absolute;
+    right: 10px;
+    bottom: -1px;
+    left: 10px;
+    height: 3px;
+    background: var(--accent);
+    content: "";
+}
+
+.ribbon-panel {
+    min-height: 94px;
+    display: flex;
+    align-items: stretch;
+    gap: 18px;
+    padding: 10px 16px 8px;
+}
+.ribbon-panel[hidden] { display: none !important; }
+.ribbon-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
     min-width: 0;
 }
-
-.document-editor {
-    min-height: 540px;
-    overflow: auto;
-    border: 1px solid #e8e8e8;
-    background-color: #fff;
-    background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgba(0, 0, 0, .018) 100%);
+.ribbon-control-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
 }
-
-.page-content-inner {
-    position: relative;
-    min-height: 520px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 10px 12px 24px;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
+.ribbon-group label:not(.color-label) {
+    color: #666;
+    font-size: 10px;
+    font-weight: 600;
 }
-
-.page-content-inner > :first-child {
-    margin-top: 0;
+.ribbon-group select {
+    height: 31px;
+    padding: 0 26px 0 9px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    background: #fff;
+    color: #333;
+    font-size: 11px;
 }
-
-.editor-image-object {
-    position: relative;
-    display: inline-block;
-    max-width: 100%;
-    margin: 7px 9px 7px 0;
-    vertical-align: middle;
-    line-height: 0;
-    cursor: grab;
-    user-select: none;
+.font-family-select { width: 230px; }
+.font-size-select { width: 65px; }
+.layout-group select { min-width: 65px; }
+.formatting-row { gap: 3px; }
+.ribbon-divider { width: 1px; height: 23px; margin: 0 5px; background: #e5e5e5; }
+.ribbon-separator { width: 1px; margin: 7px 0; background: #e8e8e8; }
+.ribbon .tool-button { width: 31px; height: 31px; border: 1px solid transparent; border-radius: 4px; }
+.ribbon .tool-button:hover { border-color: #e6e6e6; background: #f5f5f5; }
+.underline-icon { text-decoration: underline; text-underline-offset: 3px; }
+.color-group { position: relative; }
+.color-label { width: 31px; height: 31px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.color-icon { font-size: 16px; font-weight: 800; }
+.color-underline { width: 17px; height: 3px; margin-top: 1px; background: var(--accent); }
+#textColor { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.clear-format { font-size: 13px; font-weight: 700; }
+.ribbon-large-button {
+    min-width: 70px;
+    height: 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: #444;
+    font-size: 11px;
+    font-weight: 600;
 }
+.ribbon-large-button:hover { border-color: #f0c3a4; background: #fff7f1; color: var(--accent-dark); }
+.ribbon-large-icon { font-size: 26px; line-height: 1; }
+.ribbon-hint { align-self: center; color: #888; font-size: 10px; }
+.ribbon-group-caption { color: #777; font-size: 10px; font-weight: 600; }
+.image-arrange-group .tool-button { width: auto; min-width: 31px; padding: 0 7px; font-size: 10px; }
+.empty-ribbon-panel { min-height: 94px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
-.editor-image-object:active {
-    cursor: grabbing;
-}
-
-.editor-image-object img {
-    display: block;
-    width: auto;
-    max-width: 100%;
-    height: auto;
-    border-radius: 2px;
-    pointer-events: none;
-}
-
-.editor-image-object.image-selected {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
-.image-resize-handle {
-    position: absolute;
-    right: -6px;
-    bottom: -6px;
-    width: 12px;
-    height: 12px;
-    border: 2px solid #fff;
-    border-radius: 3px;
-    background: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
-    cursor: nwse-resize;
-}
-
-.alignment-guides {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    overflow: visible;
-    pointer-events: none;
-}
-
-.alignment-guide {
-    position: absolute;
-    z-index: 6;
-    background: #ed762b;
-    opacity: .9;
-    pointer-events: none;
-}
-
-.alignment-guide.vertical {
-    top: 0;
-    width: 1px;
-    border-left: 1px dashed #ed762b;
-}
-
-.alignment-guide.horizontal {
-    left: 0;
-    height: 1px;
-    border-top: 1px dashed #ed762b;
-}
-
-.alignment-guide::after {
-    content: attr(data-label);
-    position: absolute;
-    padding: 2px 5px;
-    border-radius: 3px;
-    background: #ed762b;
-    color: #fff;
-    font-size: 9px;
-    white-space: nowrap;
-}
-
-.alignment-guide.vertical::after {
-    top: 3px;
-    left: 3px;
-}
-
-.alignment-guide.horizontal::after {
-    top: 3px;
-    left: 3px;
-}
+/* Document layout and image placement */
+.document-area { border-top: 1px solid var(--border); }
+.document-editor-shell { position: relative; }
+.alignment-guides { position: absolute; inset: 0; z-index: 5; overflow: visible; pointer-events: none; }
+.alignment-guide { position: absolute; z-index: 6; background: var(--accent); opacity: .9; pointer-events: none; }
+.alignment-guide.vertical { top: 0; width: 1px; border-left: 1px dashed var(--accent); }
+.alignment-guide.horizontal { left: 0; height: 1px; border-top: 1px dashed var(--accent); }
+.alignment-guide::after { content: attr(data-label); position: absolute; padding: 2px 5px; border-radius: 3px; background: var(--accent); color: #fff; font-size: 9px; white-space: nowrap; }
+.alignment-guide.vertical::after { top: 3px; left: 3px; }
+.alignment-guide.horizontal::after { top: 3px; left: 3px; }
+.editor-image-object { position: relative; display: inline-block; max-width: 100%; margin: 7px 9px 7px 0; vertical-align: middle; line-height: 0; cursor: grab; user-select: none; }
+.editor-image-object:active { cursor: grabbing; }
+.editor-image-object img { display: block; width: auto; max-width: 100%; height: auto; border-radius: 2px; pointer-events: none; }
+.editor-image-object.image-selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+.image-resize-handle { position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 3px; background: var(--accent); box-shadow: 0 0 0 1px var(--accent); cursor: nwse-resize; }
 
 @media (max-width: 850px) {
-    .layout-controls {
-        flex-wrap: wrap;
-    }
+    .ribbon-panel { flex-wrap: wrap; gap: 12px; }
+    .font-family-select { width: min(230px, 48vw); }
 }
-
 @media (max-width: 620px) {
-    .toolbar {
-        align-items: center;
-    }
-
-    .layout-controls {
-        width: 100%;
-        padding: 5px 2px;
-    }
-
-    .editor-ruler-top {
-        margin-left: 25px;
-    }
-
-    .editor-ruler-left {
-        flex-basis: 25px;
-    }
-
-    .document-editor {
-        min-height: 460px;
-    }
-}
-
-.page-content-inner:empty::before {
-    content: attr(data-placeholder);
-    color: #b7b7b7;
-    pointer-events: none;
+    .ribbon-tabs { padding: 0 4px; }
+    .ribbon-tab { min-width: 0; flex: 1; padding: 0 7px; font-size: 12px; }
+    .ribbon-panel { min-height: 0; padding: 9px; gap: 9px; }
+    .ribbon-group { width: 100%; }
+    .font-family-select { width: min(230px, calc(100vw - 130px)); }
+    .layout-group .ribbon-control-row { flex-wrap: wrap; }
+    .ribbon-hint { align-self: flex-start; }
+    .document-editor { min-height: 420px; padding: 14px; }
 }

@@ -45,61 +45,87 @@
                 </div>
                 <button type="button" id="publishButton" class="publish-button">非公開</button>
             </div>
-            <div class="toolbar">
-                <div class="toolbar-group">
-                    <button type="button" class="tool-button" data-command="bold" title="太字"><strong>B</strong></button>
-                    <button type="button" class="tool-button" data-command="italic" title="斜体"><em>I</em></button>
+            <section class="ribbon" aria-label="編集メニュー">
+                <div class="ribbon-tabs" role="tablist" aria-label="メニュー">
+                    <button type="button" class="ribbon-tab active" id="homeTab" role="tab" aria-selected="true" aria-controls="homePanel" data-panel="homePanel">ホーム</button>
+                    <button type="button" class="ribbon-tab" id="insertTab" role="tab" aria-selected="false" aria-controls="insertPanel" data-panel="insertPanel">挿入</button>
+                    <button type="button" class="ribbon-tab" id="editTab" role="tab" aria-selected="false" aria-controls="editPanel" data-panel="editPanel">編集</button>
+                    <button type="button" class="ribbon-tab" id="toolsTab" role="tab" aria-selected="false" aria-controls="toolsPanel" data-panel="toolsPanel">ツール</button>
                 </div>
-                <span class="toolbar-divider"></span>
-                <div class="toolbar-group color-group">
-                    <label for="textColor" class="color-label" title="文字色"><span class="color-icon">A</span><span class="color-underline"></span></label>
-                    <input type="color" id="textColor" value="#222222">
-                </div>
-                <span class="toolbar-divider"></span>
-                <div class="toolbar-group">
-                    <button type="button" class="tool-button" data-command="removeFormat" title="書式を解除"><span class="clear-format">Tx</span></button>
-                </div>
-                <span class="toolbar-divider"></span>
-                <div class="toolbar-group">
-                    <button type="button" id="undoButton" class="tool-button" title="元に戻す">↶</button>
-                    <button type="button" id="redoButton" class="tool-button" title="やり直す">↷</button>
-                </div>
-                <span class="toolbar-divider"></span>
-                <div class="toolbar-group insert-group">
-                    <button type="button" id="insertMenuButton" class="toolbar-action-button">＋ 挿入</button>
-                    <div id="insertMenu" class="insert-menu" hidden>
-                        <button type="button" id="insertImageButton">画像を挿入</button>
-                        <p>画像はドラッグで移動、角をドラッグしてサイズ変更できます。</p>
+                <div class="ribbon-panel active" id="homePanel" role="tabpanel" aria-labelledby="homeTab">
+                    <div class="ribbon-group font-group">
+                        <div class="ribbon-control-row">
+                            <label class="sr-only" for="fontFamilySelect">フォント</label>
+                            <select id="fontFamilySelect" class="font-family-select" title="フォント">
+                                <option value="HGP教科書体">HGP教科書体</option>
+                                <option value="HG教科書体">HG教科書体</option>
+                                <option value="UD デジタル 教科書体 N-R">UDデジタル教科書体 N-R</option>
+                                <option value="UD デジタル 教科書体 NK-R">UDデジタル教科書体 NK-R</option>
+                                <option value="UD デジタル 教科書体 NP-R">UDデジタル教科書体 NP-R</option>
+                                <option value="UD デジタル 教科書体 N-B">UDデジタル教科書体 N-B</option>
+                                <option value="UD デジタル 教科書体 NK-B">UDデジタル教科書体 NK-B</option>
+                                <option value="游教科書体">游教科書体</option>
+                                <option value="BIZ UDPゴシック">BIZ UDPゴシック</option>
+                                <option value="Noto Serif JP">Noto Serif JP</option>
+                            </select>
+                            <label class="sr-only" for="fontSizeSelect">文字サイズ</label>
+                            <select id="fontSizeSelect" class="font-size-select" title="文字サイズ">
+                                <option value="2">10</option><option value="3" selected>12</option>
+                                <option value="4">14</option><option value="5">18</option>
+                                <option value="6">24</option><option value="7">36</option>
+                            </select>
+                        </div>
+                        <div class="ribbon-control-row formatting-row">
+                            <button type="button" class="tool-button" data-command="bold" title="太字"><strong>B</strong></button>
+                            <button type="button" class="tool-button" data-command="italic" title="斜体"><em>I</em></button>
+                            <button type="button" class="tool-button" data-command="underline" title="下線"><span class="underline-icon">U</span></button>
+                            <button type="button" class="tool-button" data-command="removeFormat" title="書式を解除"><span class="clear-format">Tx</span></button>
+                            <span class="ribbon-divider"></span>
+                            <label for="textColor" class="color-label" title="文字色"><span class="color-icon">A</span><span class="color-underline"></span></label>
+                            <input type="color" id="textColor" value="#222222" aria-label="文字色">
+                        </div>
                     </div>
-                    <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                    <span class="ribbon-separator"></span>
+                    <div class="ribbon-group layout-group">
+                        <div class="ribbon-control-row">
+                            <label for="pageWidthSelect">用紙幅</label>
+                            <select id="pageWidthSelect" title="用紙幅">
+                                <option value="640">狭い</option><option value="760" selected>標準</option>
+                                <option value="900">広い</option><option value="100%">全幅</option>
+                            </select>
+                            <label for="lineSpacingSelect">行間</label>
+                            <select id="lineSpacingSelect" title="行間">
+                                <option value="1.4">1.4</option><option value="1.6">1.6</option>
+                                <option value="1.8" selected>1.8</option><option value="2">2.0</option>
+                                <option value="2.2">2.2</option><option value="2.5">2.5</option>
+                            </select>
+                        </div>
+                        <div class="ribbon-control-row">
+                            <button type="button" id="undoButton" class="tool-button" title="元に戻す">↶</button>
+                            <button type="button" id="redoButton" class="tool-button" title="やり直す">↷</button>
+                        </div>
+                    </div>
                 </div>
-                <span class="toolbar-divider"></span>
-                <div class="toolbar-group layout-controls">
-                    <label for="pageWidthSelect">用紙幅</label>
-                    <select id="pageWidthSelect" title="用紙幅">
-                        <option value="640">狭い</option>
-                        <option value="760" selected>標準</option>
-                        <option value="900">広い</option>
-                        <option value="100%">全幅</option>
-                    </select>
-                    <label for="lineSpacingSelect">行間</label>
-                    <select id="lineSpacingSelect" title="行間">
-                        <option value="1.4">1.4</option>
-                        <option value="1.6">1.6</option>
-                        <option value="1.8">1.8</option>
-                        <option value="2" selected>2.0</option>
-                        <option value="2.2">2.2</option>
-                        <option value="2.5">2.5</option>
-                    </select>
+                <div class="ribbon-panel" id="insertPanel" role="tabpanel" aria-labelledby="insertTab" hidden>
+                    <div class="ribbon-group insert-group">
+                        <button type="button" id="insertImageButton" class="ribbon-large-button"><span class="ribbon-large-icon">▧</span>画像</button>
+                        <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                        <span class="ribbon-hint">画像を追加して、ドラッグで移動・角でサイズ変更</span>
+                    </div>
+                    <span class="ribbon-separator"></span>
+                    <div class="ribbon-group image-arrange-group">
+                        <span class="ribbon-group-caption">画像の配置</span>
+                        <div class="ribbon-control-row">
+                            <button type="button" id="alignLeftButton" class="tool-button small-tool" title="左揃え">左</button>
+                            <button type="button" id="alignCenterButton" class="tool-button small-tool" title="中央揃え">中</button>
+                            <button type="button" id="alignRightButton" class="tool-button small-tool" title="右揃え">右</button>
+                            <button type="button" id="distributeImagesButton" class="tool-button small-tool" title="選択画像を等間隔に配置">等間隔</button>
+                        </div>
+                    </div>
                 </div>
-                <span class="toolbar-divider"></span>
-                <div class="toolbar-group arrange-controls">
-                    <button type="button" id="alignLeftButton" class="tool-button small-tool" title="左揃え">左</button>
-                    <button type="button" id="alignCenterButton" class="tool-button small-tool" title="中央揃え">中</button>
-                    <button type="button" id="alignRightButton" class="tool-button small-tool" title="右揃え">右</button>
-                    <button type="button" id="distributeImagesButton" class="tool-button small-tool" title="選択画像を等間隔に配置">等間隔</button>
-                </div>
-            </div>
+                <div class="ribbon-panel empty-ribbon-panel" id="editPanel" role="tabpanel" aria-labelledby="editTab" hidden></div>
+                <div class="ribbon-panel empty-ribbon-panel" id="toolsPanel" role="tabpanel" aria-labelledby="toolsTab" hidden></div>
+            </section>
             <div class="document-area">
                 <div class="page-heading">
                     <div>
@@ -108,13 +134,9 @@
                     </div>
                     <span id="pageNumberLabel" class="page-number-label">PAGE 01</span>
                 </div>
-                <div class="editor-ruler-top" aria-hidden="true"><div id="topRuler" class="ruler-scale"></div></div>
-                <div class="editor-workspace">
-                    <div class="editor-ruler-left" aria-hidden="true"><div id="leftRuler" class="ruler-scale"></div></div>
-                    <div class="document-editor-shell">
-                        <div id="alignmentGuides" class="alignment-guides" aria-hidden="true"></div>
-                        <div id="documentEditor" class="document-editor" contenteditable="true" spellcheck="false" data-placeholder="ここから教材を作成しましょう。&#10;&#10;文章を入力して、自由に改行できます。"></div>
-                    </div>
+                <div class="document-editor-shell">
+                    <div id="alignmentGuides" class="alignment-guides" aria-hidden="true"></div>
+                    <div id="documentEditor" class="document-editor" contenteditable="true" spellcheck="false" data-placeholder="ここから教材を作成しましょう。&#10;&#10;文章を入力して、自由に改行できます。"></div>
                 </div>
                 <div class="document-footer"><span>METAXER DOCUMENT</span><span id="characterCount">0 文字</span></div>
             </div>
