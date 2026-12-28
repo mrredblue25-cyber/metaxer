@@ -15,7 +15,9 @@ const nextButton = document.getElementById("nextQuestionButton");
 let currentQuestions = [];
 let currentIndex = 0;
 let currentSetTitle = "";
+let selectedAnswer = "";
 let answered = false;
+let correctCount = 0;
 
 window.loadMetaxerQuestions = loadMetaxerQuestions;
 
@@ -42,7 +44,8 @@ async function loadMetaxerQuestions(subject, grade, unit) {
     setsArea.replaceChildren();
 
     if (!data?.length) {
-        setsArea.textContent = "この単元には、まだ公開されている問題集がありません。";
+        setsArea.textContent =
+            "この単元には、まだ公開されている問題集がありません。";
         return;
     }
 
@@ -65,22 +68,28 @@ async function loadMetaxerQuestions(subject, grade, unit) {
         const card = document.createElement("article");
         card.className = "public-question-set";
 
+        const label = document.createElement("span");
+        label.className = "set-label";
+        label.textContent = "QUESTION COLLECTION";
+
         const title = document.createElement("h2");
         title.textContent = group.title;
 
         const count = document.createElement("p");
-        count.textContent = `${group.questions.length}問`;
+        count.className = "set-count";
+        count.textContent = `${group.questions.length} 問`;
 
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "primary-button";
-        button.textContent = "この問題集を解く";
+        button.className = "set-start-button";
+        button.innerHTML = `
+            <span>問題集を始める</span>
+            <span aria-hidden="true">→</span>
+        `;
 
-        button.addEventListener("click", () => {
-            startPractice(group);
-        });
+        button.addEventListener("click", () => startPractice(group));
 
-        card.append(title, count, button);
+        card.append(label, title, count, button);
         setsArea.appendChild(card);
     });
 }
@@ -89,6 +98,7 @@ function startPractice(group) {
     currentQuestions = group.questions;
     currentIndex = 0;
     currentSetTitle = group.title;
+    correctCount = 0;
 
     setsArea.hidden = true;
     practiceArea.hidden = false;
@@ -100,131 +110,232 @@ function startPractice(group) {
 
 function showQuestion() {
     answered = false;
+    selectedAnswer = "";
 
     const question = currentQuestions[currentIndex];
 
     progress.textContent =
-        `${currentIndex + 1} / ${currentQuestions.length} 問`;
+        `${String(currentIndex + 1).padStart(2, "0")} / ${String(currentQuestions.length).padStart(2, "0")}`;
 
     questionArea.replaceChildren();
     answerArea.replaceChildren();
-    feedback.textContent = "";
+    feedback.replaceChildren();
 
-    const text = document.createElement("h3");
-    text.textContent = question.question_text;
-    questionArea.appendChild(text);
+    const questionNumber = document.createElement("div");
+    questionNumber.className = "practice-question-number";
+    questionNumber.textContent =
+        `QUESTION ${String(currentIndex + 1).padStart(2, "0")}`;
+
+    const questionText = document.createElement("div");
+    questionText.className = "practice-question-text";
+    questionText.textContent = question.question_text;
+
+    questionArea.append(questionNumber, questionText);
 
     if (question.image_url) {
         const image = document.createElement("img");
         image.src = question.image_url;
-        image.alt = "問題画像";
+        image.alt = "問題に関する画像";
         image.className = "practice-question-image";
         questionArea.appendChild(image);
     }
 
     if (question.answer_type === "choice") {
-        question.options.forEach(option => {
-            const label = document.createElement("label");
-            label.className = "practice-option";
-
-            const radio = document.createElement("input");
-            radio.type = "radio";
-            radio.name = "practiceAnswer";
-            radio.value = option;
-
-            label.append(radio, document.createTextNode(option));
-            answerArea.appendChild(label);
-        });
+        createChoiceOptions(question);
     } else {
-        const input = document.createElement("input");
-        input.type = "text";
-        input.id = "practiceAnswerInput";
-        input.placeholder = "答えを入力してください";
-        input.className = "practice-answer-input";
-
-        answerArea.appendChild(input);
+        createTextAnswer();
     }
 
     checkButton.hidden = false;
     checkButton.disabled = false;
-
     nextButton.hidden = true;
-    nextButton.textContent =
-        currentIndex === currentQuestions.length - 1
-            ? "問題集を終了する"
-            : "次の問題へ";
+}
+
+function createChoiceOptions(question) {
+    const heading = document.createElement("p");
+    heading.className = "answer-heading";
+    heading.textContent = "選択肢を選んでください";
+
+    answerArea.appendChild(heading);
+
+    question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "practice-choice";
+
+        const number = document.createElement("span");
+        number.className = "choice-number";
+        number.textContent = String.fromCharCode(65 + index);
+
+        const text = document.createElement("span");
+        text.className = "choice-text";
+        text.textContent = option;
+
+        button.append(number, text);
+
+        button.addEventListener("click", () => {
+            if (answered) return;
+
+            selectedAnswer = option;
+
+            answerArea.querySelectorAll(".practice-choice")
+                .forEach(item => item.classList.remove("selected"));
+
+            button.classList.add("selected");
+        });
+
+        answerArea.appendChild(button);
+    });
+}
+
+function createTextAnswer() {
+    const heading = document.createElement("p");
+    heading.className = "answer-heading";
+    heading.textContent = "答えを入力してください";
+
+    const input = document.createElement("textarea");
+    input.id = "practiceAnswerInput";
+    input.className = "practice-answer-input";
+    input.rows = 2;
+    input.placeholder = "ここに回答を入力";
+
+    answerArea.append(heading, input);
 }
 
 checkButton.addEventListener("click", () => {
     if (answered) return;
 
     const question = currentQuestions[currentIndex];
+
     let answer = "";
 
     if (question.answer_type === "choice") {
-        const selected = answerArea.querySelector(
-            'input[name="practiceAnswer"]:checked'
-        );
-
-        if (!selected) {
-            feedback.textContent = "選択肢を選んでください。";
-            return;
-        }
-
-        answer = selected.value;
+        answer = selectedAnswer;
     } else {
         answer = document.getElementById("practiceAnswerInput")
-            .value.trim();
-
-        if (!answer) {
-            feedback.textContent = "答えを入力してください。";
-            return;
-        }
+            ?.value.trim() || "";
     }
 
-    const correct = normalize(answer) === normalize(question.correct_answer);
+    if (!answer) {
+        feedback.textContent = "回答を入力または選択してください。";
+        feedback.className = "practice-feedback feedback-warning";
+        return;
+    }
+
+    const correct =
+        normalize(answer) === normalize(question.correct_answer);
 
     answered = true;
 
-    feedback.replaceChildren();
+    if (correct) correctCount++;
 
-    const result = document.createElement("h3");
-    result.textContent = correct ? "正解！" : "不正解";
-    result.className = correct ? "answer-correct" : "answer-incorrect";
-
-    const correctAnswer = document.createElement("p");
-    correctAnswer.textContent = `正解：${question.correct_answer}`;
-
-    feedback.append(result, correctAnswer);
-
-    if (question.explanation) {
-        const explanation = document.createElement("p");
-        explanation.textContent = `解説：${question.explanation}`;
-        feedback.appendChild(explanation);
-    }
+    showAnswerResult(question, correct);
 
     checkButton.hidden = true;
     nextButton.hidden = false;
+
+    nextButton.textContent =
+        currentIndex === currentQuestions.length - 1
+            ? "結果を見る →"
+            : "次の問題へ →";
 });
 
-function normalize(value) {
-    let result = String(value).trim().toLowerCase();
+function showAnswerResult(question, correct) {
+    feedback.replaceChildren();
 
-    result = result.replace(/\s+/g, "");
+    feedback.className = correct
+        ? "practice-feedback feedback-correct"
+        : "practice-feedback feedback-incorrect";
 
-    return result;
+    const heading = document.createElement("h3");
+    heading.textContent = correct ? "正解です。" : "残念。不正解です。";
+
+    const answer = document.createElement("p");
+    answer.textContent = `正解：${question.correct_answer}`;
+
+    feedback.append(heading, answer);
+
+    if (question.explanation) {
+        const explanation = document.createElement("p");
+        explanation.className = "practice-explanation";
+        explanation.textContent = question.explanation;
+        feedback.appendChild(explanation);
+    }
+
+    if (question.answer_type === "choice") {
+        answerArea.querySelectorAll(".practice-choice")
+            .forEach(button => {
+                button.disabled = true;
+
+                const option = button.querySelector(".choice-text").textContent;
+
+                if (option === question.correct_answer) {
+                    button.classList.add("correct-choice");
+                } else if (option === selectedAnswer && !correct) {
+                    button.classList.add("wrong-choice");
+                }
+            });
+    } else {
+        document.getElementById("practiceAnswerInput").disabled = true;
+    }
 }
 
 nextButton.addEventListener("click", () => {
     if (currentIndex >= currentQuestions.length - 1) {
-        practiceArea.hidden = true;
-        setsArea.hidden = false;
+        showCompletion();
         return;
     }
 
     currentIndex++;
     showQuestion();
 });
+
+function showCompletion() {
+    questionArea.replaceChildren();
+    answerArea.replaceChildren();
+    feedback.replaceChildren();
+
+    progress.textContent = "COMPLETED";
+
+    const heading = document.createElement("h2");
+    heading.className = "practice-completion-title";
+    heading.textContent = "問題集終了！";
+
+    const score = document.createElement("p");
+    score.className = "practice-completion-score";
+    score.textContent =
+        `${currentQuestions.length}問中 ${correctCount}問正解`;
+
+    const rate = document.createElement("p");
+    rate.className = "practice-completion-rate";
+    rate.textContent =
+        `正答率 ${Math.round(correctCount / currentQuestions.length * 100)}%`;
+
+    questionArea.append(heading, score, rate);
+
+    checkButton.hidden = true;
+    nextButton.hidden = true;
+
+    const backButton = document.createElement("button");
+    backButton.type = "button";
+    backButton.className = "set-start-button";
+    backButton.textContent = "問題集一覧に戻る";
+
+    backButton.addEventListener("click", () => {
+        practiceArea.hidden = true;
+        setsArea.hidden = false;
+    });
+
+    answerArea.appendChild(backButton);
+}
+
+function normalize(value) {
+    return String(value)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "");
+}
 
 document.getElementById("backToQuestionSets")
     .addEventListener("click", () => {

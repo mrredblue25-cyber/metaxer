@@ -776,3 +776,391 @@ a {
 .answer-incorrect {
     color: #d33;
 }
+/* =====================================
+   問題集一覧
+===================================== */
+
+.public-question-set {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 24px;
+    margin: 18px 0;
+    transition: border-color 0.2s ease;
+}
+
+.public-question-set:hover {
+    border-color: #aeb8c5;
+}
+
+.set-label {
+    display: block;
+    color: #7b8491;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.public-question-set h2 {
+    color: #171b22;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+.set-count {
+    color: #737b86;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.set-start-button {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #202833;
+    border-radius: 6px;
+    background: #202833;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.set-start-button:hover {
+    background: #364252;
+    border-color: #364252;
+}
+
+/* =====================================
+   問題演習画面
+===================================== */
+
+#practiceArea {
+    max-width: 850px;
+    margin: 24px auto 60px;
+}
+
+#practiceArea[hidden] {
+    display: none !important;
+}
+
+#practiceArea > .back-button {
+    margin-bottom: 22px;
+}
+
+#practiceCollectionTitle {
+    color: #171b22;
+    font-size: 25px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+#practiceProgress {
+    color: #7a8491;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 22px;
+}
+
+/* 問題文 */
+
+#practiceQuestion {
+    background: #ffffff;
+    border: 1px solid #e2e6eb;
+    border-radius: 10px;
+    padding: 34px;
+    margin-bottom: 24px;
+}
+
+.practice-question-number {
+    color: #778391;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    margin-bottom: 22px;
+}
+
+.practice-question-text {
+    color: #171b22;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.practice-question-image {
+    display: block;
+    max-width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    margin: 28px auto 0;
+    border-radius: 5px;
+}
+
+/* =====================================
+   回答欄
+===================================== */
+
+#practiceAnswerArea {
+    margin-bottom: 22px;
+}
+
+.answer-heading {
+    color: #687381;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* 選択肢 */
+
+.practice-choice {
+    width: 100%;
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    text-align: left;
+    color: #252c35;
+    background: #ffffff;
+    border: 1px solid #dfe4ea;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.practice-choice:hover:not(:disabled) {
+    background: #f7f9fb;
+    border-color: #aab5c2;
+}
+
+.practice-choice.selected {
+    background: #f0f4f8;
+    border-color: #34465c;
+}
+
+.choice-number {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: grid;
+    place-items: center;
+    color: #5e6b79;
+    background: #f0f2f5;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.practice-choice.selected .choice-number {
+    color: #ffffff;
+    background: #34465c;
+}
+
+.choice-text {
+    font-size: 16px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.practice-choice:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.practice-choice.correct-choice {
+    background: #f0f7f2;
+    border-color: #6a9b79;
+}
+
+.practice-choice.correct-choice .choice-number {
+    color: #ffffff;
+    background: #548765;
+}
+
+.practice-choice.wrong-choice {
+    background: #fbf2f1;
+    border-color: #c98a83;
+}
+
+/* 記述式 */
+
+.practice-answer-input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 100px;
+    padding: 16px;
+    color: #202833;
+    background: #ffffff;
+    border: 1px solid #dfe4ea;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+}
+
+.practice-answer-input:focus {
+    border-color: #718096;
+}
+
+.practice-answer-input:disabled {
+    background: #f5f6f8;
+}
+
+/* =====================================
+   回答・解説
+===================================== */
+
+.practice-feedback {
+    padding: 20px 22px;
+    margin: 18px 0;
+    border-radius: 8px;
+    border: 1px solid #e1e5e9;
+    background: #ffffff;
+}
+
+.practice-feedback h3 {
+    margin: 0 0 12px;
+    font-size: 19px;
+}
+
+.practice-feedback p {
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.feedback-correct {
+    border-color: #c9dfd0;
+    background: #f5faf6;
+}
+
+.feedback-correct h3 {
+    color: #36734b;
+}
+
+.feedback-incorrect {
+    border-color: #ead1ce;
+    background: #fcf7f6;
+}
+
+.feedback-incorrect h3 {
+    color: #a34c43;
+}
+
+.feedback-warning {
+    color: #a34c43;
+    background: #fcf7f6;
+    border-color: #ead1ce;
+}
+
+.practice-explanation {
+    border-top: 1px solid #e1e5e9;
+    padding-top: 14px;
+    margin-top: 14px;
+}
+
+/* =====================================
+   操作ボタン
+===================================== */
+
+#checkAnswerButton,
+#nextQuestionButton {
+    min-width: 190px;
+    min-height: 52px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 6px;
+    color: #ffffff;
+    background: #202833;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#checkAnswerButton:hover:not(:disabled),
+#nextQuestionButton:hover:not(:disabled) {
+    background: #364252;
+}
+
+#checkAnswerButton:disabled,
+#nextQuestionButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =====================================
+   終了画面
+===================================== */
+
+.practice-completion-title {
+    font-size: 30px;
+    margin-bottom: 22px;
+}
+
+.practice-completion-score {
+    color: #202833;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.practice-completion-rate {
+    color: #687381;
+    font-size: 16px;
+}
+
+/* =====================================
+   スマートフォン
+===================================== */
+
+@media (max-width: 600px) {
+    .public-question-set {
+        padding: 19px;
+    }
+
+    #practiceCollectionTitle {
+        font-size: 21px;
+    }
+
+    #practiceQuestion {
+        padding: 23px 19px;
+    }
+
+    .practice-question-text {
+        font-size: 19px;
+        line-height: 1.85;
+    }
+
+    .practice-choice {
+        min-height: 58px;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .choice-text {
+        font-size: 15px;
+    }
+
+    #checkAnswerButton,
+    #nextQuestionButton {
+        width: 100%;
+    }
+}
