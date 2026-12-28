@@ -51,6 +51,7 @@
                     <button type="button" class="ribbon-tab" id="insertTab" role="tab" aria-selected="false" aria-controls="insertPanel" data-panel="insertPanel">挿入</button>
                     <button type="button" class="ribbon-tab" id="editTab" role="tab" aria-selected="false" aria-controls="editPanel" data-panel="editPanel">編集</button>
                     <button type="button" class="ribbon-tab" id="toolsTab" role="tab" aria-selected="false" aria-controls="toolsPanel" data-panel="toolsPanel">ツール</button>
+                    <button type="button" class="ribbon-tab" id="layoutTab" role="tab" aria-selected="false" aria-controls="layoutPanel" data-panel="layoutPanel">レイアウト</button>
                 </div>
                 <div class="ribbon-panel active" id="homePanel" role="tabpanel" aria-labelledby="homeTab">
                     <div class="ribbon-group font-group">
@@ -79,6 +80,8 @@
                             <button type="button" class="tool-button" data-command="bold" title="太字"><strong>B</strong></button>
                             <button type="button" class="tool-button" data-command="italic" title="斜体"><em>I</em></button>
                             <button type="button" class="tool-button" data-command="underline" title="下線"><span class="underline-icon">U</span></button>
+                            <button type="button" class="tool-button" data-command="strikeThrough" title="取り消し線">S̶</button>
+                            <button type="button" id="highlightButton" class="tool-button" title="蛍光ペン">🖍</button>
                             <button type="button" class="tool-button" data-command="removeFormat" title="書式を解除"><span class="clear-format">Tx</span></button>
                             <span class="ribbon-divider"></span>
                             <label for="textColor" class="color-label" title="文字色"><span class="color-icon">A</span><span class="color-underline"></span></label>
@@ -105,6 +108,22 @@
                             <button type="button" id="redoButton" class="tool-button" title="やり直す">↷</button>
                         </div>
                     </div>
+                    <span class="ribbon-separator"></span>
+                    <div class="ribbon-group paragraph-group">
+                        <span class="ribbon-group-caption">段落</span>
+                        <div class="ribbon-control-row">
+                            <button type="button" class="tool-button" data-align="left" title="左揃え">≡</button>
+                            <button type="button" class="tool-button" data-align="center" title="中央揃え">☰</button>
+                            <button type="button" class="tool-button" data-align="right" title="右揃え">≡</button>
+                            <button type="button" class="tool-button" data-align="justify" title="両端揃え">▤</button>
+                        </div>
+                        <div class="ribbon-control-row">
+                            <button type="button" class="tool-button" id="bulletListButton" title="箇条書き">• リスト</button>
+                            <button type="button" class="tool-button" id="numberListButton" title="番号付きリスト">1. リスト</button>
+                            <button type="button" class="tool-button" id="outdentButton" title="階層を下げる">←</button>
+                            <button type="button" class="tool-button" id="indentButton" title="階層を上げる">→</button>
+                        </div>
+                    </div>
                 </div>
                 <div class="ribbon-panel" id="insertPanel" role="tabpanel" aria-labelledby="insertTab" hidden>
                     <div class="ribbon-group insert-group">
@@ -122,9 +141,36 @@
                             <button type="button" id="distributeImagesButton" class="tool-button small-tool" title="選択画像を等間隔に配置">等間隔</button>
                         </div>
                     </div>
+                    <span class="ribbon-separator"></span>
+                    <div class="ribbon-group">
+                        <span class="ribbon-group-caption">表・図形・テキスト</span>
+                        <div class="ribbon-control-row">
+                            <button type="button" id="insertTableButton" class="tool-button">表</button>
+                            <button type="button" id="insertShapeButton" class="tool-button">図形</button>
+                            <button type="button" id="insertTextBoxButton" class="tool-button">テキストボックス</button>
+                        </div>
+                        <div class="ribbon-control-row">
+                            <button type="button" id="insertLinkButton" class="tool-button">リンク</button>
+                            <button type="button" id="insertSymbolButton" class="tool-button">記号</button>
+                        </div>
+                    </div>
                 </div>
-                <div class="ribbon-panel empty-ribbon-panel" id="editPanel" role="tabpanel" aria-labelledby="editTab" hidden></div>
-                <div class="ribbon-panel empty-ribbon-panel" id="toolsPanel" role="tabpanel" aria-labelledby="toolsTab" hidden></div>
+                <div class="ribbon-panel" id="editPanel" role="tabpanel" aria-labelledby="editTab" hidden>
+                    <div class="ribbon-group search-group">
+                        <span class="ribbon-group-caption">検索・置換</span>
+                        <div class="ribbon-control-row"><input id="findText" type="search" placeholder="検索する文字" aria-label="検索する文字"><button type="button" id="findNextButton" class="tool-button">次を検索</button></div>
+                        <div class="ribbon-control-row"><input id="replaceText" type="text" placeholder="置換後の文字" aria-label="置換後の文字"><button type="button" id="replaceOneButton" class="tool-button">置換</button><button type="button" id="replaceAllButton" class="tool-button">すべて置換</button></div>
+                    </div>
+                    <span class="ribbon-separator"></span>
+                    <div class="ribbon-group"><span class="ribbon-group-caption">操作</span><div class="ribbon-control-row"><button type="button" id="editUndoButton" class="tool-button" title="元に戻す">↶ 元に戻す</button><button type="button" id="editRedoButton" class="tool-button" title="やり直す">↷ やり直す</button></div></div>
+                </div>
+                <div class="ribbon-panel" id="toolsPanel" role="tabpanel" aria-labelledby="toolsTab" hidden>
+                    <div class="ribbon-group"><span class="ribbon-group-caption">表示</span><div class="ribbon-control-row"><label><input type="checkbox" id="showCountsToggle" checked> 文字数・単語数</label><label><input type="checkbox" id="showPageNumberToggle"> ページ番号</label></div><div id="wordCountDisplay" class="tool-output">0 文字 / 0 単語</div></div>
+                </div>
+                <div class="ribbon-panel" id="layoutPanel" role="tabpanel" aria-labelledby="layoutTab" hidden>
+                    <div class="ribbon-group"><span class="ribbon-group-caption">用紙設定</span><div class="ribbon-control-row"><label for="paperSizeSelect">用紙</label><select id="paperSizeSelect"><option value="A4">A4</option><option value="B5">B5</option><option value="A5">A5</option><option value="Letter">Letter</option><option value="custom">カスタム</option></select><select id="orientationSelect"><option value="portrait">縦</option><option value="landscape">横</option></select></div><div class="ribbon-control-row"><input id="customPageWidth" type="number" min="200" max="3000" placeholder="幅 px"><span>×</span><input id="customPageHeight" type="number" min="200" max="3000" placeholder="高さ px"><button type="button" id="applyPageSizeButton" class="tool-button">適用</button></div></div>
+                    <span class="ribbon-separator"></span><div class="ribbon-group"><span class="ribbon-group-caption">ふりがな</span><button type="button" id="furiganaButton" class="tool-button">選択文字にふりがな</button><span class="ribbon-hint">Ctrl + Shift + R → Ctrl + Shift + T</span></div>
+                </div>
             </section>
             <div class="document-area">
                 <div class="page-heading">
@@ -138,7 +184,7 @@
                     <div id="alignmentGuides" class="alignment-guides" aria-hidden="true"></div>
                     <div id="documentEditor" class="document-editor" contenteditable="true" spellcheck="false" data-placeholder="ここから教材を作成しましょう。&#10;&#10;文章を入力して、自由に改行できます。"></div>
                 </div>
-                <div class="document-footer"><span>METAXER DOCUMENT</span><span id="characterCount">0 文字</span></div>
+                <div class="document-footer"><span>METAXER DOCUMENT</span><span id="characterCount">0 文字</span><span id="pageNumberDisplay" hidden></span></div>
             </div>
             <div class="page-management">
                 <div class="page-management-heading">

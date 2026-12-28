@@ -869,3 +869,52 @@ button {
     .ribbon-hint { align-self: flex-start; }
     .document-editor { min-height: 420px; padding: 14px; }
 }
+
+
+/* Expanded Word-like editing ribbon and inserted objects */
+.paragraph-group { min-width: 220px; }
+.ribbon-panel input[type="search"], .ribbon-panel input[type="text"], .ribbon-panel input[type="number"] { height: 30px; min-width: 105px; max-width: 160px; padding: 0 8px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 11px; }
+.ribbon-panel input[type="checkbox"] { accent-color: var(--accent); }
+.search-group { min-width: min(460px, 100%); }
+.tool-output { color: #666; font-size: 11px; }
+.document-editor table { border-collapse: collapse; table-layout: fixed; max-width: 100%; margin: 8px 0; }
+.document-editor td, .document-editor th { min-width: 55px; min-height: 28px; border: 1px solid #555; padding: 6px; vertical-align: top; }
+.document-editor td:focus, .document-editor th:focus { outline: 1px solid var(--accent); }
+.editor-object { position: absolute; z-index: 2; box-sizing: border-box; min-width: 48px; min-height: 32px; touch-action: none; user-select: none; }
+.editor-object.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
+.editor-object.textbox { padding: 8px; border: 1px dashed #777; background: rgba(255,255,255,.92); white-space: pre-wrap; overflow: auto; user-select: text; touch-action: auto; }
+.editor-object.shape { background: #f5a66c; border: 2px solid #bd632b; }
+.editor-object.shape.circle { border-radius: 50%; }
+.editor-object.shape.ellipse { border-radius: 50%; }
+.editor-object.shape.rounded { border-radius: 14px; }
+.editor-object.shape.triangle { width: 0; height: 0; min-width: 0; min-height: 0; border-left: 55px solid transparent; border-right: 55px solid transparent; border-bottom: 95px solid #ed762b; background: transparent; border-top: 0; }
+.editor-object.shape.line { height: 3px; min-height: 3px; background: #333; border: 0; }
+.editor-object.shape.arrow { background: transparent; border: 0; color: #333; font-size: 48px; line-height: 1; }
+.object-controls { position: absolute; inset: 0; pointer-events: none; }
+.object-rotate-handle { position: absolute; left: 50%; top: -25px; width: 12px; height: 12px; border-radius: 50%; background: #2467c9; border: 2px solid white; transform: translateX(-50%); pointer-events: auto; cursor: grab; }
+.object-resize-handle { position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 3px; background: var(--accent); pointer-events: auto; cursor: nwse-resize; }
+.editor-object .object-label { display: block; width: 100%; height: 100%; padding: 5px; text-align: center; overflow: hidden; }
+.editor-page-number { display: block; margin-top: 16px; padding-top: 5px; border-top: 1px solid #ddd; text-align: center; color: #777; font-size: 11px; }
+.document-editor ruby { ruby-position: over; }
+.document-editor rt { font-size: .55em; color: #555; }
+.document-editor .editor-object[contenteditable="false"] { cursor: move; }
+@media (max-width: 850px) { .paragraph-group { min-width: 100%; } .search-group { min-width: 100%; } }
+
+.editor-object .object-controls { opacity: 0; transition: opacity .12s ease; }
+.editor-object.selected .object-controls { opacity: 1; }
+.table-quick-actions { display: none; align-items: center; flex-wrap: wrap; gap: 5px; padding: 7px 0; }
+.table-quick-actions.visible { display: flex; }
+.table-quick-actions span { color: #777; font-size: 11px; }
+.table-quick-actions button { border: 1px solid #ddd; border-radius: 4px; background: #fff; padding: 5px 8px; font-size: 10px; }
+.document-editor td.selected-cell, .document-editor th.selected-cell { outline: 2px solid var(--accent); outline-offset: -2px; background: #fff7ef; }
+.editor-object.shape.diamond { clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.editor-object.shape.pentagon { clip-path: polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%); }
+.editor-object.shape.hexagon { clip-path: polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+
+.editor-object.textbox { display: block; }
+.textbox-content { width: 100%; height: 100%; min-height: 100%; outline: none; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; user-select: text; }
+
+.editor-object.table-object { padding: 4px; border: 1px dashed transparent; background: #fff; overflow: visible; }
+.editor-object.table-object.selected { border-color: var(--accent); }
+.editor-object.table-object table { width: 100%; height: 100%; margin: 0; }
+.editor-object.table-object td, .editor-object.table-object th { min-width: 35px; }
