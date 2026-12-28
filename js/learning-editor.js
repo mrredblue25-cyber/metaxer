@@ -417,6 +417,7 @@ function renderCurrentPage() {
 
     pageTitle.value = page.title || "";
     documentEditor.innerHTML = page.content_html || "";
+    initializePageCanvas();
 
     pageNumberLabel.textContent =
         `PAGE ${String(page.page_number).padStart(2, "0")}`;
@@ -1084,6 +1085,544 @@ window.addEventListener("beforeunload", event => {
     event.preventDefault();
     event.returnValue = "";
 });
+
+
+/* =====================================
+   レイアウト・画像編集機能
+===================================== */
+
+const insertMenuButton = document.getElementById("insertMenuButton");
+const insertMenu = document.getElementById("insertMenu");
+const insertImageButton = document.getElementById("insertImageButton");
+const imageFileInput = document.getElementById("imageFileInput");
+const pageWidthSelect = document.getElementById("pageWidthSelect");
+const lineSpacingSelect = document.getElementById("lineSpacingSelect");
+const alignmentGuides = document.getElementById("alignmentGuides");
+const topRuler = document.getElementById("topRuler");
+const leftRuler = document.getElementById("leftRuler");
+
+let savedSelection = null;
+let activeImage = null;
+let selectedImages = new Set();
+let imageDragState = null;
+let guideElements = [];
+
+function initializePageCanvas() {
+    let pageContent = documentEditor.querySelector(":scope > .page-content-inner");
+
+    if (!pageContent) {
+        const legacyContent = documentEditor.innerHTML;
+        pageContent = document.createElement("div");
+        pageContent.className = "page-content-inner";
+        pageContent.dataset.metaxerDocument = "1";
+        pageContent.dataset.placeholder = "ここから教材を作成しましょう。文章を入力して、自由に改行できます。";
+        pageContent.innerHTML = legacyContent;
+        documentEditor.replaceChildren(pageContent);
+    }
+
+    const width = pageContent.dataset.pageWidth || "760";
+    const spacing = pageContent.dataset.lineSpacing || "2";
+
+    pageWidthSelect.value = ["640", "760", "900", "100%"].includes(width)
+        ? width : "760";
+    lineSpacingSelect.value = ["1.4", "1.6", "1.8", "2", "2.2", "2.5"].includes(spacing)
+        ? spacing : "2";
+
+    applyPageLayout();
+    refreshRulers();
+    normalizeImageObjects();
+}
+
+function getPageContent() {
+    return documentEditor.querySelector(":scope > .page-content-inner");
+}
+
+function applyPageLayout() {
+    const pageContent = getPageContent();
+    if (!pageContent) return;
+
+    const width = pageWidthSelect.value;
+    const spacing = lineSpacingSelect.value;
+
+    pageContent.dataset.pageWidth = width;
+    pageContent.dataset.lineSpacing = spacing;
+    pageContent.style.maxWidth = width === "100%" ? "100%" : `${width}px`;
+    pageContent.style.lineHeight = spacing;
+
+    refreshRulers();
+}
+
+function refreshRulers() {
+    if (!topRuler || !leftRuler) return;
+
+    const width = documentEditor.clientWidth || 760;
+    const height = Math.max(documentEditor.scrollHeight, 540);
+    const step = 50;
+
+    topRuler.replaceChildren();
+    leftRuler.replaceChildren();
+
+    for (let x = 0; x <= width; x += step) {
+        const tick = document.createElement("span");
+        tick.className = "ruler-tick horizontal";
+        tick.style.left = `${x}px`;
+        tick.textContent = x % 100 === 0 ? String(x) : "";
+        topRuler.appendChild(tick);
+    }
+
+    for (let y = 0; y <= height; y += step) {
+        const tick = document.createElement("span");
+        tick.className = "ruler-tick vertical";
+        tick.style.top = `${y}px`;
+        tick.textContent = y % 100 === 0 ? String(y) : "";
+        leftRuler.appendChild(tick);
+    }
+}
+
+function rememberEditorSelection() {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return;
+
+    const range = selection.getRangeAt(0);
+    if (documentEditor.contains(range.commonAncestorContainer)) {
+        savedSelection = range.cloneRange();
+    }
+}
+
+function restoreEditorSelection() {
+    documentEditor.focus();
+
+    if (!savedSelection) return;
+
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(savedSelection);
+}
+
+function normalizeImageObjects() {
+    documentEditor.querySelectorAll("img").forEach(image => {
+        if (image.closest(".editor-image-object")) return;
+
+        const frame = document.createElement("span");
+        frame.className = "editor-image-object";
+        frame.contentEditable = "false";
+        image.parentNode.insertBefore(frame, image);
+        frame.appendChild(image);
+        decorateImageFrame(frame);
+    });
+
+    documentEditor.querySelectorAll(".editor-image-object").forEach(decorateImageFrame);
+}
+
+function decorateImageFrame(frame) {
+    frame.contentEditable = "false";
+    frame.classList.add("editor-image-object");
+
+    const image = frame.querySelector("img");
+    if (!image) return;
+
+    image.draggable = false;
+    image.alt = image.alt || "教材画像";
+
+    if (!frame.querySelector(".image-resize-handle")) {
+        const handle = document.createElement("span");
+        handle.className = "image-resize-handle";
+        handle.setAttribute("aria-label", "画像サイズ変更");
+        frame.appendChild(handle);
+    }
+}
+
+function clearImageSelection() {
+    selectedImages.forEach(frame => frame.classList.remove("image-selected"));
+    selectedImages.clear();
+    activeImage = null;
+}
+
+function selectImage(frame, additive = false) {
+    if (!additive) clearImageSelection();
+
+    if (selectedImages.has(frame)) {
+        if (additive) {
+            selectedImages.delete(frame);
+            frame.classList.remove("image-selected");
+        }
+    } else {
+        selectedImages.add(frame);
+        frame.classList.add("image-selected");
+        activeImage = frame;
+    }
+}
+
+function showGuide(axis, position, length, label = "") {
+    const line = document.createElement("div");
+    line.className = `alignment-guide ${axis}`;
+    if (axis === "vertical") {
+        line.style.left = `${position}px`;
+        line.style.height = `${length}px`;
+    } else {
+        line.style.top = `${position}px`;
+        line.style.width = `${length}px`;
+    }
+    if (label) line.dataset.label = label;
+    alignmentGuides.appendChild(line);
+    guideElements.push(line);
+}
+
+function clearGuides() {
+    guideElements.forEach(element => element.remove());
+    guideElements = [];
+}
+
+function getEditorCoordinates(frame) {
+    const rect = frame.getBoundingClientRect();
+    const editorRect = documentEditor.getBoundingClientRect();
+    return {
+        left: rect.left - editorRect.left + documentEditor.scrollLeft,
+        top: rect.top - editorRect.top + documentEditor.scrollTop,
+        right: rect.right - editorRect.left + documentEditor.scrollLeft,
+        bottom: rect.bottom - editorRect.top + documentEditor.scrollTop,
+        width: rect.width,
+        height: rect.height
+    };
+}
+
+function setImagePosition(frame, desiredLeft, desiredTop) {
+    const current = getEditorCoordinates(frame);
+    const currentLeftOffset = Number.parseFloat(frame.style.left) || 0;
+    const currentTopOffset = Number.parseFloat(frame.style.top) || 0;
+    const baseLeft = current.left - currentLeftOffset;
+    const baseTop = current.top - currentTopOffset;
+    frame.style.position = "relative";
+    frame.style.left = `${desiredLeft - baseLeft}px`;
+    frame.style.top = `${desiredTop - baseTop}px`;
+}
+
+function snapImagePosition(frame, proposedLeft, proposedTop) {
+    const editorWidth = documentEditor.clientWidth;
+    const editorHeight = documentEditor.scrollHeight;
+    const current = getEditorCoordinates(frame);
+    const width = current.width;
+    const height = current.height;
+    const snapDistance = 8;
+    let left = proposedLeft;
+    let top = proposedTop;
+    clearGuides();
+
+    const verticalTargets = [
+        { value: 0, label: "左端" },
+        { value: (editorWidth - width) / 2, label: "中央" },
+        { value: editorWidth - width, label: "右端" }
+    ];
+    const horizontalTargets = [
+        { value: 0, label: "上端" },
+        { value: (editorHeight - height) / 2, label: "中央" },
+        { value: editorHeight - height, label: "下端" }
+    ];
+
+    documentEditor.querySelectorAll(".editor-image-object").forEach(other => {
+        if (other === frame) return;
+        const rect = getEditorCoordinates(other);
+        verticalTargets.push(
+            { value: rect.left, label: "画像左端" },
+            { value: rect.right - width, label: "画像右端" },
+            { value: rect.right, label: "画像の右側" },
+            { value: rect.left - width, label: "画像の左側" },
+            { value: rect.left + (rect.width - width) / 2, label: "画像中央" }
+        );
+        horizontalTargets.push(
+            { value: rect.top, label: "画像上端" },
+            { value: rect.bottom - height, label: "画像下端" },
+            { value: rect.bottom, label: "画像の下側" },
+            { value: rect.top - height, label: "画像の上側" },
+            { value: rect.top + (rect.height - height) / 2, label: "画像中央" }
+        );
+    });
+
+    let bestX = null;
+    for (const target of verticalTargets) {
+        const distance = Math.abs(left - target.value);
+        if (distance <= snapDistance && (!bestX || distance < bestX.distance)) {
+            bestX = { ...target, distance };
+        }
+    }
+
+    let bestY = null;
+    for (const target of horizontalTargets) {
+        const distance = Math.abs(top - target.value);
+        if (distance <= snapDistance && (!bestY || distance < bestY.distance)) {
+            bestY = { ...target, distance };
+        }
+    }
+
+    if (bestX) {
+        left = bestX.value;
+        showGuide("vertical", bestX.value, editorHeight, bestX.label);
+    }
+    if (bestY) {
+        top = bestY.value;
+        showGuide("horizontal", bestY.value, editorWidth, bestY.label);
+    }
+
+    return { left, top };
+}
+
+function placeCaretAtPoint(x, y) {
+    let range = null;
+
+    if (document.caretRangeFromPoint) {
+        range = document.caretRangeFromPoint(x, y);
+    } else if (document.caretPositionFromPoint) {
+        const position = document.caretPositionFromPoint(x, y);
+        if (position) {
+            range = document.createRange();
+            range.setStart(position.offsetNode, position.offset);
+            range.collapse(true);
+        }
+    }
+
+    if (!range || !documentEditor.contains(range.commonAncestorContainer)) return;
+
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    savedSelection = range.cloneRange();
+}
+
+async function insertUploadedImage(file) {
+    if (!file || !currentBook || !currentPageId) return;
+
+    const allowedTypes = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+    if (!allowedTypes.includes(file.type)) {
+        alert("PNG・JPEG・WebP・GIF形式の画像を選択してください。");
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("画像は5MB以下にしてください。");
+        return;
+    }
+
+    setSaveStatus("画像をアップロードしています...", "saving");
+
+    try {
+        const extension = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
+        const path = `${currentUser.id}/${currentBook.id}/${crypto.randomUUID()}.${extension || "png"}`;
+
+        const { error: uploadError } = await supabase.storage
+            .from("question-images")
+            .upload(path, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type
+            });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicData } = supabase.storage
+            .from("question-images")
+            .getPublicUrl(path);
+
+        restoreEditorSelection();
+
+        const frame = document.createElement("span");
+        frame.className = "editor-image-object";
+        frame.contentEditable = "false";
+        frame.dataset.imagePath = path;
+
+        const image = document.createElement("img");
+        image.src = publicData.publicUrl;
+        image.alt = file.name.replace(/\.[^.]+$/, "") || "教材画像";
+        image.style.width = "320px";
+        image.style.maxWidth = "100%";
+
+        frame.appendChild(image);
+        decorateImageFrame(frame);
+
+        const selection = window.getSelection();
+        if (selection && selection.rangeCount && documentEditor.contains(selection.anchorNode)) {
+            const range = selection.getRangeAt(0);
+            range.deleteContents();
+            range.insertNode(frame);
+        } else {
+            getPageContent().appendChild(frame);
+        }
+
+        selectImage(frame);
+        markDirty();
+        updateCharacterCount();
+        refreshRulers();
+        setSaveStatus("画像を追加しました", "");
+    } catch (error) {
+        console.error(error);
+        setSaveStatus("画像のアップロードに失敗しました", "");
+        alert("画像をアップロードできませんでした。Storageの権限と通信状態を確認してください。");
+    }
+}
+
+insertMenuButton.addEventListener("click", () => {
+    insertMenu.hidden = !insertMenu.hidden;
+});
+
+insertImageButton.addEventListener("click", () => {
+    rememberEditorSelection();
+    insertMenu.hidden = true;
+    imageFileInput.click();
+});
+
+imageFileInput.addEventListener("change", async () => {
+    const file = imageFileInput.files?.[0];
+    imageFileInput.value = "";
+    if (file) await insertUploadedImage(file);
+});
+
+pageWidthSelect.addEventListener("change", () => {
+    applyPageLayout();
+    markDirty();
+});
+
+lineSpacingSelect.addEventListener("change", () => {
+    applyPageLayout();
+    markDirty();
+});
+
+documentEditor.addEventListener("mouseup", rememberEditorSelection);
+documentEditor.addEventListener("keyup", rememberEditorSelection);
+documentEditor.addEventListener("input", () => {
+    normalizeImageObjects();
+    refreshRulers();
+});
+
+documentEditor.addEventListener("pointerdown", event => {
+    const frame = event.target.closest(".editor-image-object");
+    if (!frame || !documentEditor.contains(frame)) {
+        if (!event.ctrlKey && !event.metaKey) clearImageSelection();
+        return;
+    }
+
+    const handle = event.target.closest(".image-resize-handle");
+    selectImage(frame, event.ctrlKey || event.metaKey);
+    event.preventDefault();
+
+    const rect = getEditorCoordinates(frame);
+    imageDragState = {
+        frame,
+        mode: handle ? "resize" : "move",
+        startX: event.clientX,
+        startY: event.clientY,
+        startLeft: rect.left,
+        startTop: rect.top,
+        startWidth: rect.width,
+        startHeight: rect.height
+    };
+
+    frame.setPointerCapture?.(event.pointerId);
+});
+
+document.addEventListener("pointermove", event => {
+    if (!imageDragState) return;
+
+    const state = imageDragState;
+    const dx = event.clientX - state.startX;
+    const dy = event.clientY - state.startY;
+
+    if (state.mode === "resize") {
+        const nextWidth = Math.max(60, Math.min(documentEditor.clientWidth, state.startWidth + dx));
+        state.frame.querySelector("img").style.width = `${nextWidth}px`;
+        state.frame.querySelector("img").style.height = "auto";
+    } else {
+        const proposed = snapImagePosition(
+            state.frame,
+            state.startLeft + dx,
+            state.startTop + dy
+        );
+        setImagePosition(state.frame, proposed.left, proposed.top);
+    }
+    refreshRulers();
+});
+
+document.addEventListener("pointerup", () => {
+    if (!imageDragState) return;
+    const movedFrame = imageDragState.frame;
+    imageDragState = null;
+    clearGuides();
+    markDirty();
+    refreshRulers();
+    movedFrame.classList.add("image-selected");
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        clearImageSelection();
+        clearGuides();
+        insertMenu.hidden = true;
+    }
+    if ((event.key === "Delete" || event.key === "Backspace") &&
+        selectedImages.size > 0 &&
+        !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        event.preventDefault();
+        selectedImages.forEach(frame => frame.remove());
+        clearImageSelection();
+        markDirty();
+        updateCharacterCount();
+    }
+});
+
+function arrangeSelectedImages(alignment) {
+    const frames = [...selectedImages].filter(frame => frame.isConnected);
+    if (!frames.length) {
+        alert("画像をクリックして選択してください。Ctrlキーを押しながら複数選択できます。");
+        return;
+    }
+
+    frames.forEach(frame => {
+        frame.style.position = "relative";
+        const width = getEditorCoordinates(frame).width;
+        if (alignment === "left") setImagePosition(frame, 0, getEditorCoordinates(frame).top);
+        if (alignment === "center") {
+            setImagePosition(frame, (documentEditor.clientWidth - width) / 2, getEditorCoordinates(frame).top);
+        }
+        if (alignment === "right") {
+            setImagePosition(frame, documentEditor.clientWidth - width, getEditorCoordinates(frame).top);
+        }
+    });
+
+    markDirty();
+    clearGuides();
+}
+
+document.getElementById("alignLeftButton").addEventListener("click", () => arrangeSelectedImages("left"));
+document.getElementById("alignCenterButton").addEventListener("click", () => arrangeSelectedImages("center"));
+document.getElementById("alignRightButton").addEventListener("click", () => arrangeSelectedImages("right"));
+
+document.getElementById("distributeImagesButton").addEventListener("click", () => {
+    const frames = [...selectedImages].filter(frame => frame.isConnected)
+        .sort((a, b) => getEditorCoordinates(a).left - getEditorCoordinates(b).left);
+
+    if (frames.length < 3) {
+        alert("等間隔配置には画像を3つ以上選択してください。Ctrlキーを押しながら選択できます。");
+        return;
+    }
+
+    const first = getEditorCoordinates(frames[0]);
+    const last = getEditorCoordinates(frames[frames.length - 1]);
+    const totalWidth = frames.reduce((sum, frame) => sum + getEditorCoordinates(frame).width, 0);
+    const gap = (last.right - first.left - totalWidth) / (frames.length - 1);
+    let cursor = first.left;
+
+    frames.forEach(frame => {
+        const rect = getEditorCoordinates(frame);
+        setImagePosition(frame, cursor, rect.top);
+        cursor += rect.width + gap;
+    });
+
+    markDirty();
+});
+
+document.addEventListener("click", event => {
+    if (!event.target.closest(".insert-group")) insertMenu.hidden = true;
+});
+
+window.addEventListener("resize", refreshRulers);
 
 /* =====================================
    Start
