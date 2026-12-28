@@ -1,4 +1,4 @@
-
+'use strict'
 import { supabase } from "./supabase-config.js";
 import { initQuestions } from "./questions.js";
 

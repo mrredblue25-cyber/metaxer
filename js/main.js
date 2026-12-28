@@ -1,3 +1,4 @@
+'use strict';
 
 /* =====================================
    Metaxer メインプログラム
@@ -9,7 +10,6 @@ let currentUnit = "";
 
 /* =====================================
    単元データ
-   ※ 現時点では仮の単元一覧
 ===================================== */
 
 const unitData = {
@@ -175,7 +175,6 @@ const unitData = {
 
 };
 
-
 /* =====================================
    画面切り替え
 ===================================== */
@@ -197,7 +196,6 @@ function hideAllPages() {
 
 }
 
-
 function showPage(id) {
 
     hideAllPages();
@@ -211,13 +209,9 @@ function showPage(id) {
 
 }
 
-
 function showHome() {
-
     showPage("homePage");
-
 }
-
 
 function showGradePage() {
 
@@ -228,20 +222,13 @@ function showGradePage() {
 
 }
 
-
 function showUnitPage() {
-
     showPage("unitPage");
-
 }
-
 
 function showStudyPage() {
-
     showPage("studyPage");
-
 }
-
 
 /* =====================================
    教科選択
@@ -257,7 +244,6 @@ function selectSubject(subject) {
     showPage("gradePage");
 
 }
-
 
 /* =====================================
    学年選択
@@ -279,8 +265,8 @@ function selectGrade(grade) {
 
     if (units.length === 0) {
 
-        unitList.innerHTML =
-            "<p>現在、単元は登録されていません。</p>";
+        unitList.textContent =
+            "現在、単元は登録されていません。";
 
         showPage("unitPage");
 
@@ -320,7 +306,6 @@ function selectGrade(grade) {
 
 }
 
-
 /* =====================================
    単元選択
 ===================================== */
@@ -336,7 +321,6 @@ function selectUnit(unit) {
 
 }
 
-
 /* =====================================
    学ぶ
 ===================================== */
@@ -350,7 +334,6 @@ function openLearning() {
 
 }
 
-
 /* =====================================
    解く
 ===================================== */
@@ -362,8 +345,15 @@ function openQuestions() {
 
     showPage("questionsPage");
 
-}
+    if (typeof window.loadMetaxerQuestions === "function") {
+        window.loadMetaxerQuestions(
+            currentSubject,
+            currentGrade,
+            currentUnit
+        );
+    }
 
+}
 
 /* =====================================
    クイック検索
@@ -393,7 +383,6 @@ function quickSearch() {
 
 }
 
-
 /* =====================================
    その他
 ===================================== */
@@ -406,15 +395,28 @@ function scrollToSubjects() {
 
 }
 
-
 function adminLogin() {
-
-    alert(
-        "管理者機能は現在準備中です。"
-    );
-
+    window.location.href = "admin.html";
 }
 
+/* =====================================
+   HTMLから呼び出す関数を公開
+===================================== */
+
+window.showHome = showHome;
+window.showGradePage = showGradePage;
+window.showUnitPage = showUnitPage;
+window.showStudyPage = showStudyPage;
+
+window.selectSubject = selectSubject;
+window.selectGrade = selectGrade;
+
+window.openLearning = openLearning;
+window.openQuestions = openQuestions;
+
+window.quickSearch = quickSearch;
+window.scrollToSubjects = scrollToSubjects;
+window.adminLogin = adminLogin;
 
 /* =====================================
    初期化

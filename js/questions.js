@@ -1,3 +1,4 @@
+'use strict'
 export function initQuestions(supabase, user) {
     const form = document.getElementById("questionForm");
     const list = document.getElementById("questionList");
