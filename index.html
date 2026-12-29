@@ -16,6 +16,8 @@
 
 <script src="js/main.js" defer></script>
 <script type="module" src="js/solve.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="css/public-learning.css">
 </head>
 <body>
 
@@ -248,16 +250,38 @@
     </section>
 
     <!-- 学ぶ画面 -->
+    <!-- 学ぶ画面 -->
     <section id="learningPage" class="sub-page hidden">
         <button class="back-button" onclick="showStudyPage()">← 戻る</button>
 
         <p class="section-label">LEARNING MATERIAL</p>
         <h1 class="page-title" id="learningTitle">学ぶ</h1>
+        <p class="page-description">表紙をクリックすると、本を開いて学習できます。</p>
 
-        <div class="coming-soon">
-            <span>01</span>
-            <h2>教材を準備中です。</h2>
-            <p>この場所に管理者が作成した教材が表示されます。</p>
+        <!-- 本棚（表紙一覧） -->
+        <div id="learningBookshelf" class="learning-bookshelf">
+            教材を読み込んでいます...
+        </div>
+
+        <!-- Bookビューア（開いた状態） -->
+        <div id="bookViewer" class="book-viewer" hidden>
+            <div class="book-viewer-header">
+                <button type="button" id="closeBookViewer" class="viewer-back-button">← 本棚に戻る</button>
+                <div class="viewer-meta">
+                    <strong id="viewerBookTitle">Bookタイトル</strong>
+                    <span id="viewerPageInfo">PAGE 01 / 01</span>
+                </div>
+                <div class="viewer-nav">
+                    <button type="button" id="prevPageButton" class="viewer-nav-button">← 前へ</button>
+                    <button type="button" id="nextPageButton" class="viewer-nav-button">次へ →</button>
+                </div>
+            </div>
+
+            <div class="book-stage">
+                <article id="viewerPageSheet" class="viewer-page-sheet">
+                    <div id="viewerPageContent" class="viewer-page-content"></div>
+                </article>
+            </div>
         </div>
     </section>
 
@@ -304,5 +328,6 @@
     <small>© 2026 Metaxer. All Rights Reserved.</small>
 </footer>
 <script type="module" src="js/public-questions.js"></script>
+<script type="module" src="js/public-learning.js"></script>
 </body>
 </html>

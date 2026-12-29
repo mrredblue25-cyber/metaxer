@@ -2449,7 +2449,79 @@ renderCurrentPage = function () {
         ? `PAGE ${String(currentPages.find(p => p.id === currentPageId)?.page_number || 1).padStart(2, '0')}`
         : '';
 };
+/* =====================================
+   PAGE 01 を A4 固定 + フォントサイズ・行間の数値入力
+===================================== */
 
+function enforceCoverA4IfFirstPage() {
+    const page = currentPages.find(p => p.id === currentPageId);
+    const content = getPageContent();
+    if (!page || !content) return;
+
+    if (page.page_number === 1) {
+        content.style.maxWidth = "794px";
+        content.style.width = "794px";
+        content.style.minHeight = "1123px";
+        content.dataset.paperSize = "A4";
+        content.dataset.paperWidth = "794";
+        content.dataset.paperHeight = "1123";
+        paperSizeSelect.value = "A4";
+        orientationSelect.value = "portrait";
+    } else {
+        content.style.width = "100%";
+    }
+}
+
+// ページ描画時に 1ページ目ならA4固定を適用
+const prevRenderForA4 = renderCurrentPage;
+renderCurrentPage = function () {
+    prevRenderForA4();
+    enforceCoverA4IfFirstPage();
+};
+
+// フォントサイズの数値入力（px）
+const fontSizeInput = document.getElementById("fontSizeInput");
+if (fontSizeInput) {
+    fontSizeInput.addEventListener("mousedown", () => {
+        savedRange = saveSelection();
+    });
+    fontSizeInput.addEventListener("change", () => {
+        const px = Math.max(8, Math.min(120, Number(fontSizeInput.value) || 16));
+        fontSizeInput.value = px;
+        documentEditor.focus();
+        restoreSelection(savedRange);
+
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && !sel.isCollapsed) {
+            const range = sel.getRangeAt(0);
+            const span = document.createElement("span");
+            span.style.fontSize = `${px}px`;
+            span.appendChild(range.extractContents());
+            range.insertNode(span);
+            sel.removeAllRanges();
+            const next = document.createRange();
+            next.selectNodeContents(span);
+            sel.addRange(next);
+            savedRange = next.cloneRange();
+        } else {
+            documentEditor.style.fontSize = `${px}px`;
+        }
+        markDirty();
+    });
+}
+
+// 行間の数値入力
+const lineSpacingInput = document.getElementById("lineSpacingInput");
+if (lineSpacingInput) {
+    lineSpacingInput.addEventListener("input", () => {
+        const val = Math.max(0.8, Math.min(4, Number(lineSpacingInput.value) || 1.8));
+        const content = getPageContent();
+        if (!content) return;
+        content.dataset.lineSpacing = String(val);
+        content.style.lineHeight = String(val);
+        markDirty();
+    });
+}
 /* =====================================
    Start
 ===================================== */

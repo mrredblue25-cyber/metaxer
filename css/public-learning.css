@@ -1,0 +1,284 @@
+/* =====================================
+   Metaxer 本棚（学ぶ画面）
+===================================== */
+
+.learning-bookshelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 28px 22px;
+    margin-top: 28px;
+}
+
+.book-cover-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.book-cover-card:hover {
+    transform: translateY(-6px);
+}
+
+/* A4縦比率 (210 : 297) */
+.book-cover-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 794 / 1123;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-radius: 4px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.book-cover-card:hover .book-cover-frame {
+    border-color: #f47721;
+    box-shadow: 0 16px 32px rgba(244, 119, 33, 0.18);
+}
+
+/* 794x1123 の実寸キャンバスを枠サイズに合わせて縮小 */
+.book-cover-scaled {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 794px;
+    height: 1123px;
+    padding: 28px;
+    transform-origin: top left;
+    pointer-events: none;
+    background: #fff;
+    overflow: hidden;
+    font-family: "UD デジタル 教科書体 N-R", "HGP教科書体", "Noto Serif JP", serif;
+    line-height: 1.8;
+}
+
+.book-cover-fallback {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+    background: linear-gradient(145deg, #171717, #2b2b2b);
+    color: #fff;
+}
+
+.book-cover-fallback span {
+    color: #f47721;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 6px;
+    margin-bottom: 24px;
+}
+
+.book-cover-fallback strong {
+    font-size: 44px;
+    line-height: 1.4;
+}
+
+.book-cover-caption {
+    padding: 12px 4px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.book-cover-caption strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: #171717;
+    line-height: 1.5;
+}
+
+.book-cover-caption span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f47721;
+}
+
+/* =====================================
+   Bookビューア & ページめくりアニメーション
+===================================== */
+
+.book-viewer {
+    margin-top: 24px;
+}
+
+.book-viewer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    background: #171717;
+    color: #fff;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.viewer-back-button,
+.viewer-nav-button {
+    border: 1px solid #444;
+    background: #262626;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.viewer-back-button:hover,
+.viewer-nav-button:hover:not(:disabled) {
+    background: #f47721;
+    border-color: #f47721;
+}
+
+.viewer-nav-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.viewer-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.viewer-meta strong {
+    font-size: 15px;
+}
+
+.viewer-meta span {
+    font-size: 11px;
+    color: #f47721;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+
+.viewer-nav {
+    display: flex;
+    gap: 8px;
+}
+
+.book-stage {
+    perspective: 1800px;
+    display: flex;
+    justify-content: center;
+    padding: 20px 10px 40px;
+    background: #eaeaea;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+.viewer-page-sheet {
+    width: 100%;
+    max-width: 794px;
+    min-height: 560px;
+    padding: 36px 40px;
+    background: #fff;
+    border: 1px solid #dcdcdc;
+    border-radius: 3px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+    transform-origin: left center;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+    position: relative;
+}
+
+/* ページめくりアニメーション */
+.viewer-page-sheet.turn-next-out {
+    transform: rotateY(-18deg) translateX(-18px);
+    opacity: 0.2;
+}
+.viewer-page-sheet.turn-next-in {
+    transform: rotateY(14deg) translateX(18px);
+    opacity: 0.4;
+}
+.viewer-page-sheet.turn-prev-out {
+    transform: rotateY(18deg) translateX(18px);
+    opacity: 0.2;
+}
+.viewer-page-sheet.turn-prev-in {
+    transform: rotateY(-14deg) translateX(-18px);
+    opacity: 0.4;
+}
+
+/* 教材内の要素をエディタと同じ見た目で再現 */
+.viewer-page-content .page-content-inner {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    line-height: 1.8;
+    font-family: "UD デジタル 教科書体 N-R", "HGP教科書体", "Noto Serif JP", serif;
+    overflow-wrap: anywhere;
+}
+
+.viewer-page-content .editor-object {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+}
+
+.viewer-page-content .editor-object.textbox {
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 6px 8px;
+}
+
+.viewer-page-content .editor-object.formula-object {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+}
+
+.viewer-page-content .editor-object.shape {
+    background: #f5a66c;
+    border: 2px solid #bd632b;
+}
+
+.viewer-page-content .editor-object.shape.circle,
+.viewer-page-content .editor-object.shape.ellipse {
+    border-radius: 50%;
+}
+
+.viewer-page-content .editor-object.shape.rounded {
+    border-radius: 14px;
+}
+
+.viewer-page-content .editor-object.shape.line {
+    height: 3px;
+    background: #333;
+    border: 0;
+}
+
+.viewer-page-content table {
+    border-collapse: collapse;
+    max-width: 100%;
+}
+
+.viewer-page-content td,
+.viewer-page-content th {
+    border: 1px solid #555;
+    padding: 6px;
+}
+
+.viewer-page-content ruby {
+    ruby-position: over;
+}
+
+.viewer-page-content rt {
+    font-size: 0.55em;
+    color: #555;
+}

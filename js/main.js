@@ -326,14 +326,17 @@ function selectUnit(unit) {
 ===================================== */
 
 function openLearning() {
-
-    document.getElementById("learningTitle").textContent =
-        currentUnit;
-
+    document.getElementById("learningTitle").textContent = currentUnit;
     showPage("learningPage");
 
+    if (typeof window.loadMetaxerLearningBooks === "function") {
+        window.loadMetaxerLearningBooks(
+            currentSubject,
+            currentGrade,
+            currentUnit
+        );
+    }
 }
-
 /* =====================================
    解く
 ===================================== */
