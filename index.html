@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/solve.css">
 
-<script src="js/main.js" defer></script>
+<script type="module" src="js/main.js" defer></script>
 <script type="module" src="js/solve.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="css/public-learning.css">
@@ -74,6 +74,14 @@
                     <p class="section-label">SUBJECTS</p>
                     <h2>教科を選択する</h2>
                 </div>
+                <div class="level-tabs" role="tablist" aria-label="学校区分の切り替え">
+    <button type="button" class="level-tab active" data-level="junior" onclick="switchSchoolLevel('junior')">
+        中学校
+    </button>
+    <button type="button" class="level-tab" data-level="high" onclick="switchSchoolLevel('high')">
+        高校
+    </button>
+</div>
                 <p class="section-description">
                     学習したい教科を選んでください。
                 </p>

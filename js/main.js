@@ -1,186 +1,21 @@
 'use strict';
 
+import { curriculumData } from "./units.js";
+
 /* =====================================
    Metaxer メインプログラム
 ===================================== */
 
+let currentLevel = "junior"; // "junior" | "high"
 let currentSubject = "";
-let currentGrade = 1;
+let currentGrade = 1; // 中学は 1〜3、高校は科目名（例: "数学Ⅰ"）
 let currentUnit = "";
-
-/* =====================================
-   単元データ
-===================================== */
-
-const unitData = {
-
-    "国語": {
-        1: [
-            "言葉の単位",
-            "文の成分",
-            "漢字の成り立ち",
-            "説明文の読解",
-            "文学的文章の読解",
-            "古典入門",
-            "文法の基礎",
-            "詩・短歌・俳句"
-        ],
-        2: [
-            "文法の復習",
-            "敬語",
-            "説明文の読解",
-            "文学的文章の読解",
-            "古典",
-            "短歌・俳句",
-            "漢字・語句"
-        ],
-        3: [
-            "論説文の読解",
-            "文学的文章の読解",
-            "古典の読解",
-            "文法の総復習",
-            "漢字・語句",
-            "作文・表現"
-        ]
-    },
-
-    "数学": {
-        1: [
-            "正の数・負の数",
-            "文字と式",
-            "一次方程式",
-            "比例と反比例",
-            "平面図形",
-            "空間図形",
-            "データの活用"
-        ],
-        2: [
-            "式の計算",
-            "連立方程式",
-            "一次関数",
-            "平行と合同",
-            "三角形と四角形",
-            "確率",
-            "データの比較"
-        ],
-        3: [
-            "多項式",
-            "平方根",
-            "二次方程式",
-            "関数 y=ax²",
-            "相似な図形",
-            "円の性質",
-            "三平方の定理",
-            "標本調査"
-        ]
-    },
-
-    "英語": {
-        1: [
-            "be動詞",
-            "一般動詞",
-            "疑問詞",
-            "複数形",
-            "代名詞",
-            "can",
-            "現在進行形",
-            "過去形"
-        ],
-        2: [
-            "過去形の復習",
-            "未来表現",
-            "助動詞",
-            "不定詞",
-            "動名詞",
-            "比較",
-            "受け身",
-            "接続詞"
-        ],
-        3: [
-            "現在完了形",
-            "現在完了進行形",
-            "関係代名詞",
-            "分詞",
-            "間接疑問文",
-            "仮定法",
-            "長文読解"
-        ]
-    },
-
-    "理科": {
-        1: [
-            "植物の分類",
-            "植物のつくりとはたらき",
-            "動物の分類",
-            "身のまわりの物質",
-            "水溶液",
-            "光と音",
-            "力と圧力",
-            "火山と地震",
-            "地層"
-        ],
-        2: [
-            "化学変化",
-            "原子・分子",
-            "化学反応式",
-            "生物のからだのつくり",
-            "消化と吸収",
-            "電流",
-            "磁界",
-            "気象",
-            "天気の変化"
-        ],
-        3: [
-            "運動とエネルギー",
-            "力のはたらき",
-            "仕事とエネルギー",
-            "化学変化とイオン",
-            "酸・アルカリ",
-            "生命の連続性",
-            "遺伝",
-            "地球と宇宙",
-            "天体の動き"
-        ]
-    },
-
-    "社会": {
-        1: [
-            "世界の姿",
-            "世界各地の人々の生活",
-            "日本の姿",
-            "世界の諸地域",
-            "古代文明",
-            "日本の古代",
-            "中世の日本"
-        ],
-        2: [
-            "日本の地域的特色",
-            "日本の諸地域",
-            "近世の日本",
-            "近代の日本",
-            "明治維新",
-            "近代国家の成立"
-        ],
-        3: [
-            "現代の日本と世界",
-            "第二次世界大戦後の世界",
-            "日本国憲法",
-            "人権と民主主義",
-            "国会・内閣・裁判所",
-            "経済のしくみ",
-            "国際社会",
-            "地球社会の課題"
-        ]
-    }
-
-};
 
 /* =====================================
    画面切り替え
 ===================================== */
 
 function hideAllPages() {
-
     const pages = [
         "homePage",
         "gradePage",
@@ -193,11 +28,9 @@ function hideAllPages() {
     pages.forEach(id => {
         document.getElementById(id).classList.add("hidden");
     });
-
 }
 
 function showPage(id) {
-
     hideAllPages();
 
     document.getElementById(id).classList.remove("hidden");
@@ -206,7 +39,6 @@ function showPage(id) {
         top: 0,
         behavior: "smooth"
     });
-
 }
 
 function showHome() {
@@ -214,12 +46,8 @@ function showHome() {
 }
 
 function showGradePage() {
-
-    document.getElementById("gradeSubjectName").textContent =
-        currentSubject;
-
+    document.getElementById("gradeSubjectName").textContent = currentSubject;
     showPage("gradePage");
-
 }
 
 function showUnitPage() {
@@ -231,79 +59,85 @@ function showStudyPage() {
 }
 
 /* =====================================
-   教科選択
+   学校区分・教科・学年（科目）選択
 ===================================== */
 
-function selectSubject(subject) {
-
-    currentSubject = subject;
-
-    document.getElementById("gradeSubjectName").textContent =
-        subject;
-
-    showPage("gradePage");
-
+function switchSchoolLevel(level) {
+    currentLevel = level;
+    document.querySelectorAll(".level-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.level === level);
+    });
 }
 
-/* =====================================
-   学年選択
-===================================== */
+function selectSubject(subject) {
+    currentSubject = subject;
+    document.getElementById("gradeSubjectName").textContent = subject;
 
-function selectGrade(grade) {
+    const gradeGrid = document.getElementById("gradeGrid");
+    gradeGrid.replaceChildren();
 
-    currentGrade = grade;
+    const levelData = curriculumData[currentLevel];
 
-    const units =
-        unitData[currentSubject]?.[currentGrade] || [];
+    if (currentLevel === "junior") {
+        levelData.grades.forEach((g, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "grade-card";
+            btn.innerHTML = `
+                <span>${String(idx + 1).padStart(2, "0")}</span>
+                <strong>${g.label}</strong>
+                <small>${g.en}</small>
+                <b>→</b>
+            `;
+            btn.addEventListener("click", () => selectGrade(g.value, g.label));
+            gradeGrid.appendChild(btn);
+        });
+    } else {
+        const courses = Object.keys(levelData.subjects[subject] || {});
+        courses.forEach((courseName, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "grade-card";
+            btn.innerHTML = `
+                <span>${String(idx + 1).padStart(2, "0")}</span>
+                <strong>${courseName}</strong>
+                <small>HIGH SCHOOL</small>
+                <b>→</b>
+            `;
+            btn.addEventListener("click", () => selectGrade(courseName, courseName));
+            gradeGrid.appendChild(btn);
+        });
+    }
 
-    document.getElementById("unitPageTitle").textContent =
-        `${currentSubject} ・ 中学${currentGrade}年`;
+    showPage("gradePage");
+}
 
+function selectGrade(gradeKey, displayLabel) {
+    currentGrade = gradeKey;
+    const units = curriculumData[currentLevel]?.subjects?.[currentSubject]?.[gradeKey] || [];
+    const label = displayLabel || (currentLevel === "junior" ? `中学${gradeKey}年` : gradeKey);
+
+    document.getElementById("unitPageTitle").textContent = `${currentSubject} ・ ${label}`;
     const unitList = document.getElementById("unitList");
+    unitList.replaceChildren();
 
-    unitList.innerHTML = "";
-
-    if (units.length === 0) {
-
-        unitList.textContent =
-            "現在、単元は登録されていません。";
-
+    if (!units.length) {
+        unitList.textContent = "現在、単元は登録されていません。";
         showPage("unitPage");
-
         return;
     }
 
     units.forEach((unit, index) => {
-
         const button = document.createElement("button");
-
         button.className = "unit-card";
-
-        const number = document.createElement("span");
-        number.className = "unit-number";
-        number.textContent =
-            String(index + 1).padStart(2, "0");
-
-        const name = document.createElement("span");
-        name.className = "unit-name";
-        name.textContent = unit;
-
-        const arrow = document.createElement("span");
-        arrow.className = "unit-arrow";
-        arrow.textContent = "→";
-
-        button.append(number, name, arrow);
-
-        button.addEventListener("click", () => {
-            selectUnit(unit);
-        });
-
+        button.innerHTML = `
+            <span class="unit-number">${String(index + 1).padStart(2, "0")}</span>
+            <span class="unit-name">${unit}</span>
+            <span class="unit-arrow">→</span>
+        `;
+        button.addEventListener("click", () => selectUnit(unit));
         unitList.appendChild(button);
-
     });
 
     showPage("unitPage");
-
 }
 
 /* =====================================
@@ -311,14 +145,9 @@ function selectGrade(grade) {
 ===================================== */
 
 function selectUnit(unit) {
-
     currentUnit = unit;
-
-    document.getElementById("studyPageTitle").textContent =
-        unit;
-
+    document.getElementById("studyPageTitle").textContent = unit;
     showPage("studyPage");
-
 }
 
 /* =====================================
@@ -337,15 +166,13 @@ function openLearning() {
         );
     }
 }
+
 /* =====================================
    解く
 ===================================== */
 
 function openQuestions() {
-
-    document.getElementById("questionsTitle").textContent =
-        currentUnit;
-
+    document.getElementById("questionsTitle").textContent = currentUnit;
     showPage("questionsPage");
 
     if (typeof window.loadMetaxerQuestions === "function") {
@@ -355,7 +182,6 @@ function openQuestions() {
             currentUnit
         );
     }
-
 }
 
 /* =====================================
@@ -363,12 +189,8 @@ function openQuestions() {
 ===================================== */
 
 function quickSearch() {
-
-    const subject =
-        document.getElementById("quickSubject").value;
-
-    const grade =
-        document.getElementById("quickGrade").value;
+    const subject = document.getElementById("quickSubject").value;
+    const grade = document.getElementById("quickGrade").value;
 
     if (!subject) {
         alert("教科を選択してください。");
@@ -380,10 +202,9 @@ function quickSearch() {
         return;
     }
 
+    currentLevel = "junior";
     currentSubject = subject;
-
     selectGrade(Number(grade));
-
 }
 
 /* =====================================
@@ -391,11 +212,9 @@ function quickSearch() {
 ===================================== */
 
 function scrollToSubjects() {
-
     document.getElementById("subjects").scrollIntoView({
         behavior: "smooth"
     });
-
 }
 
 function adminLogin() {
@@ -411,6 +230,7 @@ window.showGradePage = showGradePage;
 window.showUnitPage = showUnitPage;
 window.showStudyPage = showStudyPage;
 
+window.switchSchoolLevel = switchSchoolLevel;
 window.selectSubject = selectSubject;
 window.selectGrade = selectGrade;
 
@@ -426,7 +246,5 @@ window.adminLogin = adminLogin;
 ===================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-
     showPage("homePage");
-
 });
