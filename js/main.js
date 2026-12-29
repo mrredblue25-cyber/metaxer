@@ -67,6 +67,35 @@ function switchSchoolLevel(level) {
     document.querySelectorAll(".level-tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.level === level);
     });
+    updateQuickGradeOptions();
+}
+
+function updateQuickGradeOptions() {
+    const quickGrade = document.getElementById("quickGrade");
+    const quickSubject = document.getElementById("quickSubject")?.value;
+    if (!quickGrade) return;
+
+    quickGrade.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = currentLevel === "junior" ? "学年を選択" : "科目を選択";
+    quickGrade.appendChild(placeholder);
+
+    if (currentLevel === "junior") {
+        curriculumData.junior.grades.forEach(g => {
+            const opt = document.createElement("option");
+            opt.value = String(g.value);
+            opt.textContent = g.label;
+            quickGrade.appendChild(opt);
+        });
+    } else if (quickSubject) {
+        Object.keys(curriculumData.high.subjects[quickSubject] || {}).forEach(course => {
+            const opt = document.createElement("option");
+            opt.value = course;
+            opt.textContent = course;
+            quickGrade.appendChild(opt);
+        });
+    }
 }
 
 function selectSubject(subject) {
