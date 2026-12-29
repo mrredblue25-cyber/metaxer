@@ -26,14 +26,16 @@ function hideAllPages() {
     ];
 
     pages.forEach(id => {
-        document.getElementById(id).classList.add("hidden");
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
     });
 }
 
 function showPage(id) {
     hideAllPages();
 
-    document.getElementById(id).classList.remove("hidden");
+    const target = document.getElementById(id);
+    if (target) target.classList.remove("hidden");
 
     window.scrollTo({
         top: 0,
@@ -59,16 +61,8 @@ function showStudyPage() {
 }
 
 /* =====================================
-   学校区分・教科・学年（科目）選択
+   クイック検索（学年・科目プルダウン）
 ===================================== */
-
-function switchSchoolLevel(level) {
-    currentLevel = level;
-    document.querySelectorAll(".level-tab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.level === level);
-    });
-    updateQuickGradeOptions();
-}
 
 function updateQuickGradeOptions() {
     const quickGrade = document.getElementById("quickGrade");
@@ -76,6 +70,7 @@ function updateQuickGradeOptions() {
     if (!quickGrade) return;
 
     quickGrade.replaceChildren();
+
     const placeholder = document.createElement("option");
     placeholder.value = "";
     placeholder.textContent = currentLevel === "junior" ? "学年を選択" : "科目を選択";
@@ -89,13 +84,26 @@ function updateQuickGradeOptions() {
             quickGrade.appendChild(opt);
         });
     } else if (quickSubject) {
-        Object.keys(curriculumData.high.subjects[quickSubject] || {}).forEach(course => {
+        const courses = Object.keys(curriculumData.high.subjects[quickSubject] || {});
+        courses.forEach(course => {
             const opt = document.createElement("option");
             opt.value = course;
             opt.textContent = course;
             quickGrade.appendChild(opt);
         });
     }
+}
+
+/* =====================================
+   学校区分・教科・学年（科目）選択
+===================================== */
+
+function switchSchoolLevel(level) {
+    currentLevel = level;
+    document.querySelectorAll(".level-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.level === level);
+    });
+    updateQuickGradeOptions();
 }
 
 function selectSubject(subject) {
@@ -190,8 +198,9 @@ function openLearning() {
     if (typeof window.loadMetaxerLearningBooks === "function") {
         window.loadMetaxerLearningBooks(
             currentSubject,
-            currentGrade,
-            currentUnit
+            String(currentGrade),
+            currentUnit,
+            currentLevel
         );
     }
 }
@@ -207,8 +216,9 @@ function openQuestions() {
     if (typeof window.loadMetaxerQuestions === "function") {
         window.loadMetaxerQuestions(
             currentSubject,
-            currentGrade,
-            currentUnit
+            String(currentGrade),
+            currentUnit,
+            currentLevel
         );
     }
 }
@@ -225,15 +235,14 @@ function quickSearch() {
         alert("教科を選択してください。");
         return;
     }
-
     if (!grade) {
-        alert("学年を選択してください。");
+        alert(currentLevel === "junior" ? "学年を選択してください。" : "科目を選択してください。");
         return;
     }
 
-    currentLevel = "junior";
     currentSubject = subject;
-    selectGrade(Number(grade));
+    const gradeKey = currentLevel === "junior" ? Number(grade) : grade;
+    selectGrade(gradeKey);
 }
 
 /* =====================================
@@ -275,5 +284,10 @@ window.adminLogin = adminLogin;
 ===================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+    const quickSubject = document.getElementById("quickSubject");
+    if (quickSubject) {
+        quickSubject.addEventListener("change", updateQuickGradeOptions);
+    }
+    updateQuickGradeOptions();
     showPage("homePage");
 });
