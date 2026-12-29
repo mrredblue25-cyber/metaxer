@@ -834,8 +834,8 @@ button {
 .ribbon-large-button:hover { border-color: #f0c3a4; background: #fff7f1; color: var(--accent-dark); }
 .ribbon-large-icon { font-size: 26px; line-height: 1; }
 .ribbon-hint { align-self: center; color: #888; font-size: 10px; }
-.ribbon-group-caption { color: #777; font-size: 10px; font-weight: 600; }
-.image-arrange-group .tool-button { width: auto; min-width: 31px; padding: 0 7px; font-size: 10px; }
+.ribbon-group-caption { color: #777; font-size: 8px; font-weight: 600; }
+.image-arrange-group .tool-button { width: auto; min-width: 31px; padding: 0 7px; font-size: 6px; }
 .empty-ribbon-panel { min-height: 94px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
@@ -918,3 +918,87 @@ button {
 .editor-object.table-object.selected { border-color: var(--accent); }
 .editor-object.table-object table { width: 100%; height: 100%; margin: 0; }
 .editor-object.table-object td, .editor-object.table-object th { min-width: 35px; }
+/* =====================================
+   テキストボックス（選択時のみ枠表示・シンプル化）
+===================================== */
+
+.editor-object.textbox {
+    display: block;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    white-space: pre-wrap;
+    overflow: visible;
+    user-select: text;
+    touch-action: auto;
+    transition: border-color 0.12s ease;
+}
+
+.editor-object.textbox.selected {
+    border: 1px solid #f47721;
+    outline: none;
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.textbox-content {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    outline: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: text;
+    user-select: text;
+}
+
+/* テキストボックス内のハンドルを少し扱いやすく */
+.editor-object.textbox .object-resize-handle {
+    right: -5px;
+    bottom: -5px;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid #fff;
+    border-radius: 2px;
+    background: #f47721;
+    cursor: nwse-resize;
+}
+
+/* =====================================
+   数式オブジェクト（画像と同じように移動・リサイズ可能）
+===================================== */
+
+.editor-object.formula-object {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    min-width: 40px;
+    min-height: 36px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.editor-object.formula-object:active {
+    cursor: grabbing;
+}
+
+.editor-object.formula-object.selected {
+    outline: none;
+    border: 1px solid #f47721;
+    background: rgba(255, 247, 241, 0.6);
+}
+
+.formula-render {
+    display: inline-block;
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.formula-render .katex {
+    font-size: 1em;
+}

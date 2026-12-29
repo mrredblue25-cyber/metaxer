@@ -8,6 +8,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/learning-editor.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 </head>
 <body>
 <header class="editor-header">
@@ -152,6 +154,7 @@
                         <div class="ribbon-control-row">
                             <button type="button" id="insertLinkButton" class="tool-button">リンク</button>
                             <button type="button" id="insertSymbolButton" class="tool-button">記号</button>
+                            <button type="button" id="insertFormulaButton" class="tool-button">数式</button>
                         </div>
                     </div>
                 </div>
@@ -169,7 +172,7 @@
                 </div>
                 <div class="ribbon-panel" id="layoutPanel" role="tabpanel" aria-labelledby="layoutTab" hidden>
                     <div class="ribbon-group"><span class="ribbon-group-caption">用紙設定</span><div class="ribbon-control-row"><label for="paperSizeSelect">用紙</label><select id="paperSizeSelect"><option value="A4">A4</option><option value="B5">B5</option><option value="A5">A5</option><option value="Letter">Letter</option><option value="custom">カスタム</option></select><select id="orientationSelect"><option value="portrait">縦</option><option value="landscape">横</option></select></div><div class="ribbon-control-row"><input id="customPageWidth" type="number" min="200" max="3000" placeholder="幅 px"><span>×</span><input id="customPageHeight" type="number" min="200" max="3000" placeholder="高さ px"><button type="button" id="applyPageSizeButton" class="tool-button">適用</button></div></div>
-                    <span class="ribbon-separator"></span><div class="ribbon-group"><span class="ribbon-group-caption">ふりがな</span><button type="button" id="furiganaButton" class="tool-button">選択文字にふりがな</button><span class="ribbon-hint">Ctrl + Shift + R → Ctrl + Shift + T</span></div>
+                    <span class="ribbon-separator"></span><div class="ribbon-group"><span class="ribbon-group-caption">ふりがな</span><button type="button" id="furiganaButton" class="tool-button">キ木</button><span class="ribbon-hint">Ctrl + Shift + R → Ctrl + Shift + T</span></div>
                 </div>
             </section>
             <div class="document-area">

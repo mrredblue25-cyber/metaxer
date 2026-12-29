@@ -567,9 +567,9 @@ async function deletePage(page) {
 
     // ページ番号を振り直す
     const temporaryUpdates = currentPages.map((item, index) => ({
-    id: item.id,
-    page_number: 100000 + index
-}));
+        id: item.id,
+        page_number: 100000 + index
+    }));
 
     for (const item of temporaryUpdates) {
         const { error: temporaryError } = await supabase
@@ -617,7 +617,6 @@ async function saveCurrentPage() {
 
     clearTimeout(saveTimer);
 
-    // 直前の保存処理が終わってから実行
     const task = saveChain.then(async () => {
         const page = currentPages.find(
             item => item.id === currentPageId
@@ -674,7 +673,6 @@ async function saveCurrentPage() {
                 savedPage.content_html = contentSnapshot;
             }
 
-            // 保存中に新しい変更がなければ保存済みにする
             const stillSameContent =
                 currentPageId === targetPageId &&
                 bookTitle.value.trim() === titleSnapshot &&
@@ -807,7 +805,6 @@ async function createBook(event) {
                 .single();
 
         if (pageError) {
-            // ページ作成に失敗した場合は空のBookも削除
             await supabase
                 .from("learning_books")
                 .delete()
@@ -1058,7 +1055,6 @@ bookTitle.addEventListener("input", markDirty);
 
 /* =====================================
    Enterキー：1回につき1つの改行を挿入
-   contenteditable標準の段落生成に依存しない
 ===================================== */
 
 documentEditor.addEventListener("keydown", event => {
@@ -1091,7 +1087,6 @@ documentEditor.addEventListener("keydown", event => {
 
 /* =====================================
    貼り付け
-   外部HTMLをそのまま取り込まない
 ===================================== */
 
 documentEditor.addEventListener("paste", event => {
@@ -1158,7 +1153,6 @@ window.addEventListener("beforeunload", event => {
     event.returnValue = "";
 });
 
-
 /* =====================================
    レイアウト・画像編集機能
 ===================================== */
@@ -1193,7 +1187,10 @@ function initializePageCanvas() {
     if (pageContent.dataset.paperSize) paperSizeSelect.value = pageContent.dataset.paperSize;
     if (pageContent.dataset.paperWidth && pageContent.dataset.paperHeight) {
         orientationSelect.value = Number(pageContent.dataset.paperWidth) > Number(pageContent.dataset.paperHeight) ? 'landscape' : 'portrait';
-        if (pageContent.dataset.paperSize === 'custom') { customPageWidth.value = pageContent.dataset.paperWidth; customPageHeight.value = pageContent.dataset.paperHeight; }
+        if (pageContent.dataset.paperSize === 'custom') {
+            customPageWidth.value = pageContent.dataset.paperWidth;
+            customPageHeight.value = pageContent.dataset.paperHeight;
+        }
     }
 
     pageWidthSelect.value = ["640", "760", "900", "100%"].includes(width)
@@ -1225,9 +1222,7 @@ function applyPageLayout() {
     pageContent.dataset.lineSpacing = spacing;
     pageContent.style.maxWidth = width === "100%" ? "100%" : `${width}px`;
     pageContent.style.lineHeight = spacing;
-
 }
-
 
 function rememberEditorSelection() {
     const selection = window.getSelection();
@@ -1500,7 +1495,7 @@ async function insertUploadedImage(file) {
         selectImage(frame);
         markDirty();
         updateCharacterCount();
-            setSaveStatus("画像を追加しました", "");
+        setSaveStatus("画像を追加しました", "");
     } catch (error) {
         console.error(error);
         setSaveStatus("画像のアップロードに失敗しました", "");
@@ -1677,11 +1672,6 @@ document.getElementById("distributeImagesButton").addEventListener("click", () =
     markDirty();
 });
 
-
-
-
-
-
 /* =====================================
    追加編集機能（書式・検索・挿入・レイアウト）
 ===================================== */
@@ -1691,17 +1681,23 @@ function editorRange() {
     if (sel && sel.rangeCount && documentEditor.contains(sel.anchorNode)) return sel.getRangeAt(0).cloneRange();
     return savedSelection || null;
 }
+
 function restoreRangeForFeature() {
     const range = editorRange();
     if (!range) { documentEditor.focus(); return null; }
     documentEditor.focus();
-    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
     return range;
 }
-function runFeatureCommand(command, value=null) {
+
+function runFeatureCommand(command, value = null) {
     restoreRangeForFeature();
     document.execCommand(command, false, value);
-    rememberEditorSelection(); updateCharacterCount(); markDirty();
+    rememberEditorSelection();
+    updateCharacterCount();
+    markDirty();
 }
 
 document.querySelectorAll('[data-align]').forEach(button => button.addEventListener('mousedown', e => e.preventDefault()));
@@ -1713,7 +1709,8 @@ document.getElementById('highlightButton').addEventListener('click', () => {
     if (!color) return;
     if (document.queryCommandSupported?.('hiliteColor')) document.execCommand('hiliteColor', false, color);
     else document.execCommand('backColor', false, color);
-    rememberEditorSelection(); markDirty();
+    rememberEditorSelection();
+    markDirty();
 });
 document.getElementById('bulletListButton').addEventListener('mousedown', e => e.preventDefault());
 document.getElementById('bulletListButton').addEventListener('click', () => runFeatureCommand('insertUnorderedList'));
@@ -1724,146 +1721,734 @@ document.getElementById('indentButton').addEventListener('click', () => runFeatu
 document.getElementById('outdentButton').addEventListener('mousedown', e => e.preventDefault());
 document.getElementById('outdentButton').addEventListener('click', () => runFeatureCommand('outdent'));
 
-// 検索・置換はテキストノードを対象にしてHTML構造・書式を保護
+// 検索・置換
 function findTextNodes(root) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode(node) {
-        return node.nodeValue && node.nodeValue.length && !node.parentElement.closest('script,style,rt') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-    }});
-    const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode); return nodes;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+            return node.nodeValue && node.nodeValue.length && !node.parentElement.closest('script,style,rt')
+                ? NodeFilter.FILTER_ACCEPT
+                : NodeFilter.FILTER_REJECT;
+        }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    return nodes;
 }
+
 let lastSearchIndex = 0;
 document.getElementById('findNextButton').addEventListener('click', () => {
     const term = document.getElementById('findText').value;
     if (!term) return alert('検索する文字を入力してください。');
-    const nodes=findTextNodes(getPageContent()); const all=[];
-    nodes.forEach(node=>{ let from=0, at; while((at=node.nodeValue.indexOf(term,from))!==-1){all.push({node,at});from=at+term.length;} });
+    const nodes = findTextNodes(getPageContent());
+    const all = [];
+    nodes.forEach(node => {
+        let from = 0, at;
+        while ((at = node.nodeValue.indexOf(term, from)) !== -1) {
+            all.push({ node, at });
+            from = at + term.length;
+        }
+    });
     if (!all.length) return alert('見つかりませんでした。');
-    const hit=all[lastSearchIndex++ % all.length]; const range=document.createRange(); range.setStart(hit.node,hit.at);range.setEnd(hit.node,hit.at+term.length);
-    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);savedRange=range.cloneRange();documentEditor.focus();
+    const hit = all[lastSearchIndex++ % all.length];
+    const range = document.createRange();
+    range.setStart(hit.node, hit.at);
+    range.setEnd(hit.node, hit.at + term.length);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    savedRange = range.cloneRange();
+    documentEditor.focus();
 });
+
 document.getElementById('replaceOneButton').addEventListener('click', () => {
-    const term=document.getElementById('findText').value, replacement=document.getElementById('replaceText').value;
+    const term = document.getElementById('findText').value;
+    const replacement = document.getElementById('replaceText').value;
     if (!term) return alert('検索する文字を入力してください。');
-    const range=editorRange();
-    if (range && range.toString()===term) { range.deleteContents();range.insertNode(document.createTextNode(replacement)); }
-    else { document.getElementById('findNextButton').click(); const r=editorRange(); if(r && r.toString()===term){r.deleteContents();r.insertNode(document.createTextNode(replacement));} else return; }
-    markDirty();updateCharacterCount();rememberEditorSelection();
+    const range = editorRange();
+    if (range && range.toString() === term) {
+        range.deleteContents();
+        range.insertNode(document.createTextNode(replacement));
+    } else {
+        document.getElementById('findNextButton').click();
+        const r = editorRange();
+        if (r && r.toString() === term) {
+            r.deleteContents();
+            r.insertNode(document.createTextNode(replacement));
+        } else return;
+    }
+    markDirty();
+    updateCharacterCount();
+    rememberEditorSelection();
 });
+
 document.getElementById('replaceAllButton').addEventListener('click', () => {
-    const term=document.getElementById('findText').value, replacement=document.getElementById('replaceText').value;
+    const term = document.getElementById('findText').value;
+    const replacement = document.getElementById('replaceText').value;
     if (!term) return alert('検索する文字を入力してください。');
-    let count=0; findTextNodes(getPageContent()).forEach(node=>{const before=node.nodeValue;const escaped=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');node.nodeValue=before.replace(new RegExp(escaped,'g'),()=>{count++;return replacement;});});
-    markDirty();updateCharacterCount();alert(`${count}箇所を置換しました。`);
+    let count = 0;
+    findTextNodes(getPageContent()).forEach(node => {
+        const before = node.nodeValue;
+        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        node.nodeValue = before.replace(new RegExp(escaped, 'g'), () => {
+            count++;
+            return replacement;
+        });
+    });
+    markDirty();
+    updateCharacterCount();
+    alert(`${count}箇所を置換しました。`);
 });
-function doUndo(){documentEditor.focus();document.execCommand('undo');markDirty();updateCharacterCount();}
-function doRedo(){documentEditor.focus();document.execCommand('redo');markDirty();updateCharacterCount();}
-document.getElementById('editUndoButton').addEventListener('click',doUndo);
-document.getElementById('editRedoButton').addEventListener('click',doRedo);
+
+function doUndo() {
+    documentEditor.focus();
+    document.execCommand('undo');
+    markDirty();
+    updateCharacterCount();
+}
+
+function doRedo() {
+    documentEditor.focus();
+    document.execCommand('redo');
+    markDirty();
+    updateCharacterCount();
+}
+
+document.getElementById('editUndoButton').addEventListener('click', doUndo);
+document.getElementById('editRedoButton').addEventListener('click', doRedo);
 
 // カウント表示
-const showCountsToggle=document.getElementById('showCountsToggle');
-const wordCountDisplay=document.getElementById('wordCountDisplay');
-showCountsToggle.addEventListener('change',()=>{characterCount.hidden=!showCountsToggle.checked;wordCountDisplay.hidden=!showCountsToggle.checked;});
-function updateAdvancedCounts(){
-    const raw=(documentEditor.innerText||'').trim();
-    const chars=raw.replace(/\s/g,'').length;
-    let words=0;
-    if(raw){ if(window.Intl?.Segmenter){const seg=new Intl.Segmenter('ja',{granularity:'word'});words=[...seg.segment(raw)].filter(x=>x.isWordLike).length;} else words=(raw.match(/[A-Za-z0-9]+|[一-龯ぁ-んァ-ヶー]/g)||[]).length; }
-    wordCountDisplay.textContent=`${chars} 文字 / ${words} 単語`;
-}
-const originalUpdateCharacterCount=updateCharacterCount;
-updateCharacterCount=function(){originalUpdateCharacterCount();updateAdvancedCounts();};
-const showPageNumberToggle=document.getElementById('showPageNumberToggle');
-const pageNumberDisplay=document.getElementById('pageNumberDisplay');
-showPageNumberToggle.addEventListener('change',()=>{
-    pageNumberDisplay.hidden=!showPageNumberToggle.checked;
-    pageNumberDisplay.textContent=showPageNumberToggle.checked?`PAGE ${String(currentPages.find(p=>p.id===currentPageId)?.page_number||1).padStart(2,'0')}`:'';
-    const old=getPageContent()?.querySelector('.editor-page-number'); if(old)old.remove();
-    if(showPageNumberToggle.checked){const n=document.createElement('div');n.className='editor-page-number';n.contentEditable='false';n.textContent=pageNumberDisplay.textContent;getPageContent().append(n);markDirty();}
+const showCountsToggle = document.getElementById('showCountsToggle');
+const wordCountDisplay = document.getElementById('wordCountDisplay');
+showCountsToggle.addEventListener('change', () => {
+    characterCount.hidden = !showCountsToggle.checked;
+    wordCountDisplay.hidden = !showCountsToggle.checked;
 });
 
-// 用紙サイズ。px値はCSS上の編集キャンバス寸法として保存される
-const paperSizes={A4:[794,1123],B5:[709,1001],A5:[559,794],Letter:[816,1056]};
-const paperSizeSelect=document.getElementById('paperSizeSelect');
-const orientationSelect=document.getElementById('orientationSelect');
-function applyPaperSize(){
-    const content=getPageContent();if(!content)return;
-    let [w,h]=paperSizes[paperSizeSelect.value]||[Number(document.getElementById('customPageWidth').value)||760,Number(document.getElementById('customPageHeight').value)||1075];
-    if(paperSizeSelect.value==='custom'){w=Math.max(200,Math.min(3000,w));h=Math.max(200,Math.min(3000,h));}
-    if(orientationSelect.value==='landscape')[w,h]=[h,w];
-    content.style.maxWidth=`${w}px`;content.style.minHeight=`${h}px`;content.dataset.paperSize=paperSizeSelect.value;content.dataset.paperWidth=w;content.dataset.paperHeight=h;
+function updateAdvancedCounts() {
+    const raw = (documentEditor.innerText || '').trim();
+    const chars = raw.replace(/\s/g, '').length;
+    let words = 0;
+    if (raw) {
+        if (window.Intl?.Segmenter) {
+            const seg = new Intl.Segmenter('ja', { granularity: 'word' });
+            words = [...seg.segment(raw)].filter(x => x.isWordLike).length;
+        } else {
+            words = (raw.match(/[A-Za-z0-9]+|[一-龯ぁ-んァ-ヶー]/g) || []).length;
+        }
+    }
+    wordCountDisplay.textContent = `${chars} 文字 / ${words} 単語`;
+}
+
+const originalUpdateCharacterCount = updateCharacterCount;
+updateCharacterCount = function () {
+    originalUpdateCharacterCount();
+    updateAdvancedCounts();
+};
+
+const showPageNumberToggle = document.getElementById('showPageNumberToggle');
+const pageNumberDisplay = document.getElementById('pageNumberDisplay');
+showPageNumberToggle.addEventListener('change', () => {
+    pageNumberDisplay.hidden = !showPageNumberToggle.checked;
+    pageNumberDisplay.textContent = showPageNumberToggle.checked
+        ? `PAGE ${String(currentPages.find(p => p.id === currentPageId)?.page_number || 1).padStart(2, '0')}`
+        : '';
+    const old = getPageContent()?.querySelector('.editor-page-number');
+    if (old) old.remove();
+    if (showPageNumberToggle.checked) {
+        const n = document.createElement('div');
+        n.className = 'editor-page-number';
+        n.contentEditable = 'false';
+        n.textContent = pageNumberDisplay.textContent;
+        getPageContent().append(n);
+        markDirty();
+    }
+});
+
+// 用紙サイズ
+const paperSizes = { A4: [794, 1123], B5: [709, 1001], A5: [559, 794], Letter: [816, 1056] };
+const paperSizeSelect = document.getElementById('paperSizeSelect');
+const orientationSelect = document.getElementById('orientationSelect');
+function applyPaperSize() {
+    const content = getPageContent();
+    if (!content) return;
+    let [w, h] = paperSizes[paperSizeSelect.value] || [
+        Number(document.getElementById('customPageWidth').value) || 760,
+        Number(document.getElementById('customPageHeight').value) || 1075
+    ];
+    if (paperSizeSelect.value === 'custom') {
+        w = Math.max(200, Math.min(3000, w));
+        h = Math.max(200, Math.min(3000, h));
+    }
+    if (orientationSelect.value === 'landscape') [w, h] = [h, w];
+    content.style.maxWidth = `${w}px`;
+    content.style.minHeight = `${h}px`;
+    content.dataset.paperSize = paperSizeSelect.value;
+    content.dataset.paperWidth = w;
+    content.dataset.paperHeight = h;
     markDirty();
 }
-document.getElementById('applyPageSizeButton').addEventListener('click',applyPaperSize);
-paperSizeSelect.addEventListener('change',()=>{if(paperSizeSelect.value==='custom'){document.getElementById('customPageWidth').value=760;document.getElementById('customPageHeight').value=1075;}});
+document.getElementById('applyPageSizeButton').addEventListener('click', applyPaperSize);
+paperSizeSelect.addEventListener('change', () => {
+    if (paperSizeSelect.value === 'custom') {
+        document.getElementById('customPageWidth').value = 760;
+        document.getElementById('customPageHeight').value = 1075;
+    }
+});
 
-// ふりがな。ショートカットは R で待機、続けて T で入力ダイアログ
-let furiganaArmed=false,furiganaTimer=null;
-function addFurigana(){
-    const range=editorRange();if(!range||range.collapsed||!documentEditor.contains(range.commonAncestorContainer))return alert('ふりがなを付ける文字を選択してください。');
-    const base=range.toString();const reading=prompt(`「${base}」のふりがなを入力してください。`);if(!reading)return;
-    const ruby=document.createElement('ruby');ruby.append(document.createTextNode(base));const rt=document.createElement('rt');rt.textContent=reading;ruby.append(rt);range.deleteContents();range.insertNode(ruby);
-    const sel=window.getSelection();sel.removeAllRanges();const after=document.createRange();after.setStartAfter(ruby);after.collapse(true);sel.addRange(after);savedRange=after.cloneRange();markDirty();
+// ふりがな
+let furiganaArmed = false, furiganaTimer = null;
+function addFurigana() {
+    const range = editorRange();
+    if (!range || range.collapsed || !documentEditor.contains(range.commonAncestorContainer)) {
+        return alert('ふりがなを付ける文字を選択してください。');
+    }
+    const base = range.toString();
+    const reading = prompt(`「${base}」のふりがなを入力してください。`);
+    if (!reading) return;
+    const ruby = document.createElement('ruby');
+    ruby.append(document.createTextNode(base));
+    const rt = document.createElement('rt');
+    rt.textContent = reading;
+    ruby.append(rt);
+    range.deleteContents();
+    range.insertNode(ruby);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    const after = document.createRange();
+    after.setStartAfter(ruby);
+    after.collapse(true);
+    sel.addRange(after);
+    savedRange = after.cloneRange();
+    markDirty();
 }
-document.getElementById('furiganaButton').addEventListener('mousedown',e=>e.preventDefault());
-document.getElementById('furiganaButton').addEventListener('click',addFurigana);
-document.addEventListener('keydown',e=>{
-    if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='r'){if(!documentEditor.contains(document.activeElement)&&document.activeElement!==documentEditor)return; e.preventDefault();furiganaArmed=true;clearTimeout(furiganaTimer);furiganaTimer=setTimeout(()=>furiganaArmed=false,5000);}
-    else if(furiganaArmed&&e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='t'){e.preventDefault();furiganaArmed=false;clearTimeout(furiganaTimer);addFurigana();}
+document.getElementById('furiganaButton').addEventListener('mousedown', e => e.preventDefault());
+document.getElementById('furiganaButton').addEventListener('click', addFurigana);
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'r') {
+        if (!documentEditor.contains(document.activeElement) && document.activeElement !== documentEditor) return;
+        e.preventDefault();
+        furiganaArmed = true;
+        clearTimeout(furiganaTimer);
+        furiganaTimer = setTimeout(() => furiganaArmed = false, 5000);
+    } else if (furiganaArmed && e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        furiganaArmed = false;
+        clearTimeout(furiganaTimer);
+        addFurigana();
+    }
 });
 
-// 表の挿入。セルは通常の編集可能なHTMLテーブル
-function insertAtSelection(node){const range=restoreRangeForFeature();if(range){range.deleteContents();range.insertNode(node);const spacer=document.createElement('p');spacer.append(document.createElement('br'));node.after(spacer);}else getPageContent().append(node);markDirty();}
-document.getElementById('insertTableButton').addEventListener('click',()=>{
-    const rows=Math.max(1,Math.min(30,Number(prompt('行数（1〜30）','3'))||0));const cols=Math.max(1,Math.min(20,Number(prompt('列数（1〜20）','3'))||0));if(!rows||!cols)return;
-    const table=document.createElement('table');table.setAttribute('border','1');const body=document.createElement('tbody');
-    for(let r=0;r<rows;r++){const tr=document.createElement('tr');for(let col=0;col<cols;col++){const td=document.createElement('td');td.contentEditable='true';td.innerHTML='<br>';tr.append(td);}body.append(tr);}table.append(body);const wrapper=document.createElement('div');wrapper.className='table-object';wrapper.contentEditable='false';wrapper.style.width=`${Math.max(220,cols*90)}px`;wrapper.style.minHeight=`${Math.max(70,rows*38)}px`;wrapper.append(table);insertAtSelection(wrapper);const wr=wrapper.getBoundingClientRect(),pr=getPageContent().getBoundingClientRect();wrapper.style.left=`${wr.left-pr.left+getPageContent().scrollLeft}px`;wrapper.style.top=`${wr.top-pr.top+getPageContent().scrollTop}px`;decorateObject(wrapper);markDirty();
-});
-// 選択した表セルの行・列操作（右クリックメニューの代わりにボタン群）
-const tableOps=document.createElement('div');tableOps.className='table-quick-actions';tableOps.innerHTML='<span>表の編集：</span><button type="button" data-table-op="row+">行＋</button><button type="button" data-table-op="row-">行－</button><button type="button" data-table-op="col+">列＋</button><button type="button" data-table-op="col-">列－</button><button type="button" data-table-op="merge">選択セル結合</button><button type="button" data-table-op="split">セル分割</button><button type="button" data-table-op="border">罫線切替</button>';document.querySelector('.document-area').insertBefore(tableOps,document.querySelector('.document-footer'));
-tableOps.addEventListener('click',e=>{const op=e.target.dataset.tableOp;if(!op)return;const sel=window.getSelection(),cell=sel?.anchorNode?.nodeType===1?sel.anchorNode.closest('td,th'):sel?.anchorNode?.parentElement?.closest('td,th');if(!cell)return alert('操作する表のセル内にカーソルを置いてください。');const tr=cell.parentElement,table=cell.closest('table');
-    if(op==='row+') {const row=table.insertRow(tr.rowIndex);for(let i=0;i<table.rows[0].cells.length;i++){const td=row.insertCell();td.contentEditable='true';td.innerHTML='<br>';}}
-    if(op==='row-'){if(table.rows.length>1)table.deleteRow(tr.rowIndex);}
-    if(op==='col+'){for(const row of table.rows){const td=row.insertCell(cell.cellIndex);td.contentEditable='true';td.innerHTML='<br>';}}
-    if(op==='col-'){if(tr.cells.length>1)for(const row of table.rows)row.deleteCell(cell.cellIndex);}
-    if(op==='merge'){const selected=[...table.querySelectorAll('td.selected-cell,th.selected-cell')];if(selected.length<2)return alert('結合するセルを複数選択してください（Shift+クリック）。');if(selected.some(x=>x.parentElement!==selected[0].parentElement))return alert('結合できるのは同じ行のセルです。');selected.sort((a,b)=>a.cellIndex-b.cellIndex);if(selected.some((x,i)=>i&&x.cellIndex!==selected[i-1].cellIndex+1))return alert('隣り合ったセルを選択してください。');const first=selected[0];first.colSpan=selected.reduce((n,x)=>n+x.colSpan,0);selected.slice(1).forEach(x=>x.remove());}
-    if(op==='split'){if(cell.colSpan>1){const n=cell.colSpan;cell.colSpan=1;for(let i=1;i<n;i++){const td=tr.insertCell(cell.cellIndex+i);td.contentEditable='true';td.innerHTML='<br>';}}if(cell.rowSpan>1){const n=cell.rowSpan;cell.rowSpan=1;for(let i=1;i<n;i++){const target=table.rows[Math.min(table.rows.length-1,tr.rowIndex+i)];const td=target.insertCell(cell.cellIndex);td.contentEditable='true';td.innerHTML='<br>';}}}
-    if(op==='border'){const style=cell.style.borderStyle==='none'?'solid':'none';table.querySelectorAll('td,th').forEach(x=>{x.style.borderStyle=style;x.style.borderWidth='1px';});}
-    markDirty();});
-documentEditor.addEventListener('click',e=>{const cell=e.target.closest('td,th');if(!cell)return;if(!e.shiftKey)documentEditor.querySelectorAll('.selected-cell').forEach(x=>x.classList.remove('selected-cell'));cell.classList.toggle('selected-cell');tableOps.classList.add('visible');});
+// 表の挿入
+function insertAtSelection(node) {
+    const range = restoreRangeForFeature();
+    if (range) {
+        range.deleteContents();
+        range.insertNode(node);
+        const spacer = document.createElement('p');
+        spacer.append(document.createElement('br'));
+        node.after(spacer);
+    } else {
+        getPageContent().append(node);
+    }
+    markDirty();
+}
 
-// 移動・サイズ変更・回転可能な図形とテキストボックス
-let activeObject=null,objectGesture=null;
-function normalizeEditorObjects(){documentEditor.querySelectorAll('.editor-object').forEach(el=>{decorateObject(el);el.classList.remove('selected');});}
-function decorateObject(el){el.classList.add('editor-object');el.dataset.object='1';if(!el.querySelector('.object-controls')){const controls=document.createElement('span');controls.className='object-controls';controls.contentEditable='false';const rot=document.createElement('span');rot.className='object-rotate-handle';rot.title='回転';const size=document.createElement('span');size.className='object-resize-handle';size.title='サイズ変更';controls.append(rot,size);el.append(controls);}}
-function addObject(el){const content=getPageContent();const rect=content.getBoundingClientRect();el.style.left=`${Math.max(0,content.clientWidth/2-70)}px`;el.style.top=`${Math.max(10,documentEditor.scrollTop+80)}px`;content.append(el);decorateObject(el);selectObject(el);markDirty();}
-function selectObject(el){document.querySelectorAll('.editor-object.selected').forEach(x=>x.classList.remove('selected'));activeObject=el;el.classList.add('selected');}
-document.getElementById('insertShapeButton').addEventListener('click',()=>{
-    const choice=prompt('図形を選択：rect（四角）/ rounded（角丸）/ circle（円）/ ellipse（楕円）/ triangle（三角）/ line（線）/ arrow（矢印）/ star（星）','rect');if(!choice)return;
-    const map={rect:'',rounded:'rounded',circle:'circle',ellipse:'ellipse',triangle:'triangle',line:'line',arrow:'arrow',star:'star',diamond:'diamond',pentagon:'pentagon',hexagon:'hexagon',cloud:'cloud',callout:'callout'};if(!(choice in map))return alert('対応する図形名を入力してください。');
-    const el=document.createElement('div');el.className='shape '+map[choice];el.contentEditable='false';el.style.width=choice==='line'?'180px':'140px';el.style.height=choice==='line'?'3px':'90px';
-    if(choice==='arrow')el.textContent='➜';if(choice==='star'){el.style.background='transparent';el.style.border='0';el.style.fontSize='88px';el.textContent='★';el.style.color='#ed762b';}
-    if(choice==='triangle')el.style.height='95px';if(['diamond','pentagon','hexagon'].includes(choice))el.classList.add(choice);if(choice==='cloud'){el.textContent='☁';el.style.background='transparent';el.style.border='0';el.style.fontSize='100px';}if(choice==='callout'){el.textContent='吹き出し';el.style.borderRadius='18px';el.style.padding='18px';el.style.background='#fff4d6';el.style.border='2px solid #bd8b32';}addObject(el);
+document.getElementById('insertTableButton').addEventListener('click', () => {
+    const rows = Math.max(1, Math.min(30, Number(prompt('行数（1〜30）', '3')) || 0));
+    const cols = Math.max(1, Math.min(20, Number(prompt('列数（1〜20）', '3')) || 0));
+    if (!rows || !cols) return;
+    const table = document.createElement('table');
+    table.setAttribute('border', '1');
+    const body = document.createElement('tbody');
+    for (let r = 0; r < rows; r++) {
+        const tr = document.createElement('tr');
+        for (let col = 0; col < cols; col++) {
+            const td = document.createElement('td');
+            td.contentEditable = 'true';
+            td.innerHTML = '<br>';
+            tr.append(td);
+        }
+        body.append(tr);
+    }
+    table.append(body);
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-object';
+    wrapper.contentEditable = 'false';
+    wrapper.style.width = `${Math.max(220, cols * 90)}px`;
+    wrapper.style.minHeight = `${Math.max(70, rows * 38)}px`;
+    wrapper.append(table);
+    insertAtSelection(wrapper);
+    const wr = wrapper.getBoundingClientRect(), pr = getPageContent().getBoundingClientRect();
+    wrapper.style.left = `${wr.left - pr.left + getPageContent().scrollLeft}px`;
+    wrapper.style.top = `${wr.top - pr.top + getPageContent().scrollTop}px`;
+    decorateObject(wrapper);
+    markDirty();
 });
-document.getElementById('insertTextBoxButton').addEventListener('click',()=>{const el=document.createElement('div');el.className='textbox';el.contentEditable='false';const editable=document.createElement('div');editable.className='textbox-content';editable.contentEditable='true';editable.textContent='テキストを入力';el.append(editable);el.style.width='240px';el.style.height='100px';addObject(el);editable.focus();});
-document.getElementById('insertLinkButton').addEventListener('mousedown',e=>e.preventDefault());
-document.getElementById('insertLinkButton').addEventListener('click',()=>{const range=restoreRangeForFeature();if(!range||range.collapsed)return alert('リンクにする文字を選択してください。');const url=prompt('リンク先URLまたは #ページ内ID を入力してください。');if(!url)return;document.execCommand('createLink',false,url);markDirty();});
-document.getElementById('insertSymbolButton').addEventListener('click',()=>{const symbol=prompt('挿入する記号を入力してください。例：数学 ∑ √ π ≠ ± × ÷、単位 ℃ ㎝ ㎡、環境依存文字 ㈱ ①','√');if(!symbol)return;const text=document.createTextNode(symbol);insertAtSelection(text);});
-documentEditor.addEventListener('pointerdown',e=>{
-    const obj=e.target.closest('.editor-object');if(!obj||!documentEditor.contains(obj))return;
-    if(e.target.closest('.object-controls')&&e.target.closest('.object-rotate-handle')){selectObject(obj);objectGesture={obj,mode:'rotate',startX:e.clientX,startY:e.clientY,startRotation:Number(obj.dataset.rotation||0)};e.preventDefault();return;}
-    if(e.target.closest('.object-resize-handle')){selectObject(obj);objectGesture={obj,mode:'resize',startX:e.clientX,startY:e.clientY,width:obj.offsetWidth,height:obj.offsetHeight};e.preventDefault();return;}
-    if(obj.classList.contains('table-object')&&e.target.closest('td,th'))return;
-    if(!obj.classList.contains('textbox')||!e.target.closest('.textbox-content')){selectObject(obj);objectGesture={obj,mode:'move',startX:e.clientX,startY:e.clientY,left:parseFloat(obj.style.left)||0,top:parseFloat(obj.style.top)||0};e.preventDefault();}
+
+const tableOps = document.createElement('div');
+tableOps.className = 'table-quick-actions';
+tableOps.innerHTML = '<span>表の編集：</span><button type="button" data-table-op="row+">行＋</button><button type="button" data-table-op="row-">行－</button><button type="button" data-table-op="col+">列＋</button><button type="button" data-table-op="col-">列－</button><button type="button" data-table-op="merge">選択セル結合</button><button type="button" data-table-op="split">セル分割</button><button type="button" data-table-op="border">罫線切替</button>';
+document.querySelector('.document-area').insertBefore(tableOps, document.querySelector('.document-footer'));
+tableOps.addEventListener('click', e => {
+    const op = e.target.dataset.tableOp;
+    if (!op) return;
+    const sel = window.getSelection();
+    const cell = sel?.anchorNode?.nodeType === 1 ? sel.anchorNode.closest('td,th') : sel?.anchorNode?.parentElement?.closest('td,th');
+    if (!cell) return alert('操作する表のセル内にカーソルを置いてください。');
+    const tr = cell.parentElement, table = cell.closest('table');
+    if (op === 'row+') {
+        const row = table.insertRow(tr.rowIndex);
+        for (let i = 0; i < table.rows[0].cells.length; i++) {
+            const td = row.insertCell();
+            td.contentEditable = 'true';
+            td.innerHTML = '<br>';
+        }
+    }
+    if (op === 'row-') { if (table.rows.length > 1) table.deleteRow(tr.rowIndex); }
+    if (op === 'col+') {
+        for (const row of table.rows) {
+            const td = row.insertCell(cell.cellIndex);
+            td.contentEditable = 'true';
+            td.innerHTML = '<br>';
+        }
+    }
+    if (op === 'col-') { if (tr.cells.length > 1) for (const row of table.rows) row.deleteCell(cell.cellIndex); }
+    if (op === 'merge') {
+        const selected = [...table.querySelectorAll('td.selected-cell,th.selected-cell')];
+        if (selected.length < 2) return alert('結合するセルを複数選択してください（Shift+クリック）。');
+        if (selected.some(x => x.parentElement !== selected[0].parentElement)) return alert('結合できるのは同じ行のセルです。');
+        selected.sort((a, b) => a.cellIndex - b.cellIndex);
+        if (selected.some((x, i) => i && x.cellIndex !== selected[i - 1].cellIndex + 1)) return alert('隣り合ったセルを選択してください。');
+        const first = selected[0];
+        first.colSpan = selected.reduce((n, x) => n + x.colSpan, 0);
+        selected.slice(1).forEach(x => x.remove());
+    }
+    if (op === 'split') {
+        if (cell.colSpan > 1) {
+            const n = cell.colSpan;
+            cell.colSpan = 1;
+            for (let i = 1; i < n; i++) {
+                const td = tr.insertCell(cell.cellIndex + i);
+                td.contentEditable = 'true';
+                td.innerHTML = '<br>';
+            }
+        }
+        if (cell.rowSpan > 1) {
+            const n = cell.rowSpan;
+            cell.rowSpan = 1;
+            for (let i = 1; i < n; i++) {
+                const target = table.rows[Math.min(table.rows.length - 1, tr.rowIndex + i)];
+                const td = target.insertCell(cell.cellIndex);
+                td.contentEditable = 'true';
+                td.innerHTML = '<br>';
+            }
+        }
+    }
+    if (op === 'border') {
+        const style = cell.style.borderStyle === 'none' ? 'solid' : 'none';
+        table.querySelectorAll('td,th').forEach(x => {
+            x.style.borderStyle = style;
+            x.style.borderWidth = '1px';
+        });
+    }
+    markDirty();
 });
-document.addEventListener('pointermove',e=>{if(!objectGesture)return;const g=objectGesture,dx=e.clientX-g.startX,dy=e.clientY-g.startY;if(g.mode==='move'){g.obj.style.left=`${g.left+dx}px`;g.obj.style.top=`${g.top+dy}px`;}else if(g.mode==='resize'){g.obj.style.width=`${Math.max(35,g.width+dx)}px`;g.obj.style.height=`${Math.max(25,g.height+dy)}px`;}else{const angle=Math.atan2(dy,dx)*180/Math.PI;const rotation=g.startRotation+angle;g.obj.dataset.rotation=rotation;g.obj.style.transform=`rotate(${rotation}deg)`;}});
-document.addEventListener('pointerup',()=>{if(objectGesture){objectGesture=null;markDirty();}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.editor-object.selected').forEach(x=>x.classList.remove('selected'));activeObject=null;}if((e.key==='Delete'||e.key==='Backspace')&&activeObject&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!activeObject.classList.contains('textbox')){e.preventDefault();activeObject.remove();activeObject=null;markDirty();}});
+documentEditor.addEventListener('click', e => {
+    const cell = e.target.closest('td,th');
+    if (!cell) return;
+    if (!e.shiftKey) documentEditor.querySelectorAll('.selected-cell').forEach(x => x.classList.remove('selected-cell'));
+    cell.classList.toggle('selected-cell');
+    tableOps.classList.add('visible');
+});
+
+/* =====================================
+   移動・サイズ変更・回転可能なオブジェクト
+   （図形・テキストボックス・表・数式）
+===================================== */
+
+let activeObject = null, objectGesture = null;
+
+function normalizeEditorObjects() {
+    documentEditor.querySelectorAll('.editor-object').forEach(el => {
+        decorateObject(el);
+        el.classList.remove('selected');
+    });
+}
+
+function decorateObject(el) {
+    el.classList.add('editor-object');
+    el.dataset.object = '1';
+    if (!el.querySelector('.object-controls')) {
+        const controls = document.createElement('span');
+        controls.className = 'object-controls';
+        controls.contentEditable = 'false';
+        const rot = document.createElement('span');
+        rot.className = 'object-rotate-handle';
+        rot.title = '回転';
+        const size = document.createElement('span');
+        size.className = 'object-resize-handle';
+        size.title = 'サイズ変更';
+        controls.append(rot, size);
+        el.append(controls);
+    }
+}
+
+function addObject(el) {
+    const content = getPageContent();
+    el.style.left = `${Math.max(0, content.clientWidth / 2 - 70)}px`;
+    el.style.top = `${Math.max(10, documentEditor.scrollTop + 80)}px`;
+    content.append(el);
+    decorateObject(el);
+    selectObject(el);
+    markDirty();
+}
+
+function selectObject(el) {
+    document.querySelectorAll('.editor-object.selected').forEach(x => x.classList.remove('selected'));
+    activeObject = el;
+    el.classList.add('selected');
+}
+
+document.getElementById('insertShapeButton').addEventListener('click', () => {
+    const choice = prompt('図形を選択：rect（四角）/ rounded（角丸）/ circle（円）/ ellipse（楕円）/ triangle（三角）/ line（線）/ arrow（矢印）/ star（星）', 'rect');
+    if (!choice) return;
+    const map = {
+        rect: '', rounded: 'rounded', circle: 'circle', ellipse: 'ellipse',
+        triangle: 'triangle', line: 'line', arrow: 'arrow', star: 'star',
+        diamond: 'diamond', pentagon: 'pentagon', hexagon: 'hexagon', cloud: 'cloud', callout: 'callout'
+    };
+    if (!(choice in map)) return alert('対応する図形名を入力してください。');
+    const el = document.createElement('div');
+    el.className = 'shape ' + map[choice];
+    el.contentEditable = 'false';
+    el.style.width = choice === 'line' ? '180px' : '140px';
+    el.style.height = choice === 'line' ? '3px' : '90px';
+    if (choice === 'arrow') el.textContent = '➜';
+    if (choice === 'star') {
+        el.style.background = 'transparent';
+        el.style.border = '0';
+        el.style.fontSize = '88px';
+        el.textContent = '★';
+        el.style.color = '#ed762b';
+    }
+    if (choice === 'triangle') el.style.height = '95px';
+    if (['diamond', 'pentagon', 'hexagon'].includes(choice)) el.classList.add(choice);
+    if (choice === 'cloud') {
+        el.textContent = '☁';
+        el.style.background = 'transparent';
+        el.style.border = '0';
+        el.style.fontSize = '100px';
+    }
+    if (choice === 'callout') {
+        el.textContent = '吹き出し';
+        el.style.borderRadius = '18px';
+        el.style.padding = '18px';
+        el.style.background = '#fff4d6';
+        el.style.border = '2px solid #bd8b32';
+    }
+    addObject(el);
+});
+
+document.getElementById('insertTextBoxButton').addEventListener('click', () => {
+    const el = document.createElement('div');
+    el.className = 'textbox';
+    el.contentEditable = 'false';
+    const editable = document.createElement('div');
+    editable.className = 'textbox-content';
+    editable.contentEditable = 'true';
+    editable.textContent = 'テキストを入力';
+    el.append(editable);
+    el.style.width = '240px';
+    el.style.height = '100px';
+    addObject(el);
+    editable.focus();
+});
+
+document.getElementById('insertLinkButton').addEventListener('mousedown', e => e.preventDefault());
+document.getElementById('insertLinkButton').addEventListener('click', () => {
+    const range = restoreRangeForFeature();
+    if (!range || range.collapsed) return alert('リンクにする文字を選択してください。');
+    const url = prompt('リンク先URLまたは #ページ内ID を入力してください。');
+    if (!url) return;
+    document.execCommand('createLink', false, url);
+    markDirty();
+});
+
+document.getElementById('insertSymbolButton').addEventListener('click', () => {
+    const symbol = prompt('挿入する記号を入力してください。例：数学 ∑ √ π ≠ ± × ÷、単位 ℃ ㎝ ㎡、環境依存文字 ㈱ ①', '√');
+    if (!symbol) return;
+    const text = document.createTextNode(symbol);
+    insertAtSelection(text);
+});
+
+/* =====================================
+   独自記法 → LaTeX 変換＆数式挿入
+===================================== */
+
+function parseMetaxerFormula(rawInput) {
+    let input = String(rawInput || "")
+        .trim()
+        .replace(/＾/g, "^")
+        .replace(/／/g, "/")
+        .replace(/（/g, "(")
+        .replace(/）/g, ")")
+        .replace(/￥/g, "\\");
+
+    if (!input) return "";
+
+    let i = 0;
+
+    function parseGroup(stopAtBackslash = false, stopAtParen = false) {
+        let out = "";
+        while (i < input.length) {
+            const ch = input[i];
+
+            if (stopAtBackslash && ch === "\\") {
+                i++;
+                break;
+            }
+            if (stopAtParen && ch === ")") {
+                i++;
+                break;
+            }
+            if (ch === "\\") {
+                i++;
+                continue;
+            }
+            if (ch === "√") {
+                i++;
+                const inner = parseGroup(true, false);
+                out += `\\sqrt{${inner}}`;
+                continue;
+            }
+            if (ch === "(") {
+                i++;
+                const inside = parseGroup(false, true);
+                if (input[i] === "/") {
+                    i++;
+                    const denom = parseFractionOperand();
+                    out += `\\frac{${inside}}{${denom}}`;
+                } else {
+                    out += `(${inside})`;
+                }
+                continue;
+            }
+            if (ch === "^") {
+                i++;
+                const exp = parsePowerOperand();
+                out += `^{${exp}}`;
+                continue;
+            }
+            if (ch === "/") {
+                i++;
+                const match = out.match(/([0-9A-Za-z]+(?:\^\{[^}]*\})?)$/);
+                const denom = parseFractionOperand();
+                if (match) {
+                    const numer = match[1];
+                    out = out.slice(0, out.length - numer.length) + `\\frac{${numer}}{${denom}}`;
+                } else {
+                    out += `\\frac{}{${denom}}`;
+                }
+                continue;
+            }
+
+            out += ch;
+            i++;
+        }
+        return out;
+    }
+
+    function parsePowerOperand() {
+        if (i >= input.length) return "";
+        if (input[i] === "(") {
+            i++;
+            return parseGroup(false, true);
+        }
+        let exp = "";
+        while (i < input.length && /[0-9A-Za-z+\-]/.test(input[i])) {
+            if ((input[i] === "+" || input[i] === "-") && exp.length > 0) break;
+            exp += input[i];
+            i++;
+        }
+        return exp;
+    }
+
+    function parseFractionOperand() {
+        if (i >= input.length) return "";
+        if (input[i] === "(") {
+            i++;
+            return parseGroup(false, true);
+        }
+        let denom = "";
+        while (i < input.length && /[0-9A-Za-z]/.test(input[i])) {
+            denom += input[i];
+            i++;
+        }
+        if (input[i] === "^") {
+            i++;
+            denom += `^{${parsePowerOperand()}}`;
+        }
+        return denom;
+    }
+
+    return parseGroup(false, false);
+}
+
+const insertFormulaButton = document.getElementById("insertFormulaButton");
+if (insertFormulaButton) {
+    insertFormulaButton.addEventListener("click", () => {
+        const raw = prompt(
+            "数式を入力してください。\n" +
+            "例：3x^2\\+4xy\\+√2x+3\\+3/(4x+3y+2)\\-3dy\n" +
+            "・累乗：^\n・分数：/（多項式は()で囲む）\n・ルート：√〜\\\n・各項の区切り：\\"
+        );
+        if (!raw || !raw.trim()) return;
+
+        const latex = parseMetaxerFormula(raw);
+        if (!latex) return;
+
+        const el = document.createElement("div");
+        el.className = "editor-object formula-object";
+        el.contentEditable = "false";
+        el.dataset.formulaRaw = raw.trim();
+        el.dataset.formulaLatex = latex;
+        el.dataset.formulaSize = "24";
+
+        const renderBox = document.createElement("span");
+        renderBox.className = "formula-render";
+        renderBox.style.fontSize = "24px";
+
+        if (window.katex && typeof window.katex.render === "function") {
+            try {
+                window.katex.render(latex, renderBox, {
+                    throwOnError: false,
+                    displayMode: false
+                });
+            } catch (error) {
+                console.error(error);
+                renderBox.textContent = latex;
+            }
+        } else {
+            alert("数式ライブラリ（KaTeX）を読み込み中です。数秒後にもう一度お試しください。");
+            renderBox.textContent = latex;
+        }
+
+        el.append(renderBox);
+        addObject(el);
+    });
+}
+
+documentEditor.addEventListener('pointerdown', e => {
+    const obj = e.target.closest('.editor-object');
+    if (!obj || !documentEditor.contains(obj)) {
+        document.querySelectorAll('.editor-object.selected').forEach(x => x.classList.remove('selected'));
+        activeObject = null;
+        return;
+    }
+    if (e.target.closest('.object-controls') && e.target.closest('.object-rotate-handle')) {
+        selectObject(obj);
+        objectGesture = {
+            obj,
+            mode: 'rotate',
+            startX: e.clientX,
+            startY: e.clientY,
+            startRotation: Number(obj.dataset.rotation || 0)
+        };
+        e.preventDefault();
+        return;
+    }
+    if (e.target.closest('.object-resize-handle')) {
+        selectObject(obj);
+        objectGesture = {
+            obj,
+            mode: 'resize',
+            startX: e.clientX,
+            startY: e.clientY,
+            width: obj.offsetWidth,
+            height: obj.offsetHeight,
+            startFontSize: Number(obj.dataset.formulaSize || 24)
+        };
+        e.preventDefault();
+        return;
+    }
+    if (obj.classList.contains('table-object') && e.target.closest('td,th')) return;
+    if (!obj.classList.contains('textbox') || !e.target.closest('.textbox-content')) {
+        selectObject(obj);
+        objectGesture = {
+            obj,
+            mode: 'move',
+            startX: e.clientX,
+            startY: e.clientY,
+            left: parseFloat(obj.style.left) || 0,
+            top: parseFloat(obj.style.top) || 0
+        };
+        e.preventDefault();
+    }
+});
+
+document.addEventListener('pointermove', e => {
+    if (!objectGesture) return;
+    const g = objectGesture;
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+    if (g.mode === 'move') {
+        g.obj.style.left = `${g.left + dx}px`;
+        g.obj.style.top = `${g.top + dy}px`;
+    } else if (g.mode === 'resize') {
+        if (g.obj.classList.contains('formula-object')) {
+            const renderBox = g.obj.querySelector('.formula-render');
+            const nextFontSize = Math.max(12, Math.min(96, (g.startFontSize || 24) + dx * 0.15));
+            g.obj.dataset.formulaSize = String(Math.round(nextFontSize));
+            if (renderBox) renderBox.style.fontSize = `${nextFontSize}px`;
+        } else {
+            g.obj.style.width = `${Math.max(40, g.width + dx)}px`;
+            g.obj.style.height = `${Math.max(28, g.height + dy)}px`;
+        }
+    } else {
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+        const rotation = g.startRotation + angle;
+        g.obj.dataset.rotation = rotation;
+        g.obj.style.transform = `rotate(${rotation}deg)`;
+    }
+});
+
+document.addEventListener('pointerup', () => {
+    if (objectGesture) {
+        objectGesture = null;
+        markDirty();
+    }
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.editor-object.selected').forEach(x => x.classList.remove('selected'));
+        activeObject = null;
+    }
+    if ((e.key === 'Delete' || e.key === 'Backspace') &&
+        activeObject &&
+        !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) &&
+        !activeObject.classList.contains('textbox')) {
+        e.preventDefault();
+        activeObject.remove();
+        activeObject = null;
+        markDirty();
+    }
+});
 
 // 既存画像と追加オブジェクトの選択をページ切替時に整理
-const previousRenderCurrentPage=renderCurrentPage;
-renderCurrentPage=function(){previousRenderCurrentPage();activeObject=null;tableOps.classList.remove('visible');document.querySelectorAll('.editor-object.selected').forEach(x=>x.classList.remove('selected'));const hasNumber=!!getPageContent()?.querySelector('.editor-page-number');showPageNumberToggle.checked=hasNumber;pageNumberDisplay.hidden=!hasNumber;pageNumberDisplay.textContent=hasNumber?`PAGE ${String(currentPages.find(p=>p.id===currentPageId)?.page_number||1).padStart(2,'0')}`:'';};
-
+const previousRenderCurrentPage = renderCurrentPage;
+renderCurrentPage = function () {
+    previousRenderCurrentPage();
+    activeObject = null;
+    tableOps.classList.remove('visible');
+    document.querySelectorAll('.editor-object.selected').forEach(x => x.classList.remove('selected'));
+    const hasNumber = !!getPageContent()?.querySelector('.editor-page-number');
+    showPageNumberToggle.checked = hasNumber;
+    pageNumberDisplay.hidden = !hasNumber;
+    pageNumberDisplay.textContent = hasNumber
+        ? `PAGE ${String(currentPages.find(p => p.id === currentPageId)?.page_number || 1).padStart(2, '0')}`
+        : '';
+};
 
 /* =====================================
    Start
