@@ -1002,3 +1002,45 @@ button {
 .formula-render .katex {
     font-size: 1em;
 }
+/* =====================================
+   キャンバス基準（挿入アイテムを改行から完全独立）
+===================================== */
+
+.page-content-inner {
+    position: relative;
+    min-height: 500px;
+}
+
+/* 画像も文章から独立した絶対配置にする */
+.editor-image-object,
+.editor-object {
+    position: absolute !important;
+    z-index: 2;
+    box-sizing: border-box;
+}
+
+.editor-image-object.image-selected,
+.editor-object.selected {
+    outline: 2px solid #8b5cf6;
+    outline-offset: 2px;
+}
+
+/* =====================================
+   右クリック範囲選択（Canva風の紫ボックス）
+===================================== */
+
+.selection-marquee {
+    position: absolute;
+    pointer-events: none;
+    z-index: 9999;
+    border: 1.5px solid #8b5cf6;
+    background: rgba(139, 92, 246, 0.18);
+    border-radius: 2px;
+}
+
+/* グループ化されているアイテムの選択表示 */
+.editor-object[data-group-id].selected,
+.editor-image-object[data-group-id].image-selected {
+    outline: 2px dashed #8b5cf6;
+    outline-offset: 3px;
+}

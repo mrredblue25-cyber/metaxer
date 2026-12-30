@@ -1485,9 +1485,11 @@ async function insertUploadedImage(file) {
 
         const selection = window.getSelection();
         if (selection && selection.rangeCount && documentEditor.contains(selection.anchorNode)) {
-            const range = selection.getRangeAt(0);
-            range.deleteContents();
-            range.insertNode(frame);
+            const content = getPageContent();
+frame.style.position = "absolute";
+frame.style.left = `${Math.max(20, content.clientWidth / 2 - 160)}px`;
+frame.style.top = `${Math.max(20, documentEditor.scrollTop + 80)}px`;
+content.appendChild(frame);
         } else {
             getPageContent().appendChild(frame);
         }
@@ -2522,6 +2524,195 @@ if (lineSpacingInput) {
         markDirty();
     });
 }
+/* =====================================
+   図形の色変更（塗りつぶし・枠線）
+===================================== */
+
+const shapeFillColor = document.getElementById("shapeFillColor");
+const shapeBorderColor = document.getElementById("shapeBorderColor");
+
+function applyShapeColor(type, color) {
+    const targets = getSelectedCanvasItems();
+    if (!targets.length) return;
+
+    targets.forEach(el => {
+        if (!el.classList.contains("shape")) return;
+        if (type === "fill") {
+            if (el.classList.contains("star") || el.classList.contains("cloud") || el.classList.contains("arrow")) {
+                el.style.color = color;
+            } else {
+                el.style.backgroundColor = color;
+            }
+        } else if (type === "border") {
+            el.style.borderColor = color;
+        }
+    });
+    markDirty();
+}
+
+shapeFillColor?.addEventListener("input", () => applyShapeColor("fill", shapeFillColor.value));
+shapeBorderColor?.addEventListener("input", () => applyShapeColor("border", shapeBorderColor.value));
+
+/* =====================================
+   複数選択・右クリック範囲選択・グループ化
+===================================== */
+
+let multiSelectedItems = new Set();
+let marqueeState = null;
+
+function getSelectedCanvasItems() {
+    return [...multiSelectedItems].filter(el => el && el.isConnected);
+}
+
+function clearMultiSelection() {
+    multiSelectedItems.forEach(el => {
+        el.classList.remove("selected", "image-selected");
+    });
+    multiSelectedItems.clear();
+}
+
+function selectCanvasItemWithGroup(item, additive = false) {
+    if (!additive) clearMultiSelection();
+
+    const groupId = item.dataset.groupId;
+    const targets = groupId
+        ? [...getPageContent().querySelectorAll(`[data-group-id="${groupId}"]`)]
+        : [item];
+
+    targets.forEach(el => {
+        multiSelectedItems.add(el);
+        if (el.classList.contains("editor-image-object")) {
+            el.classList.add("image-selected");
+        } else {
+            el.classList.add("selected");
+        }
+    });
+}
+
+// グループ化
+function groupSelectedItems() {
+    const items = getSelectedCanvasItems();
+    if (items.length < 2) {
+        alert("グループ化するには、右クリック＋ドラッグで2つ以上のアイテムを囲んでください。");
+        return;
+    }
+    const groupId = `grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    items.forEach(el => {
+        el.dataset.groupId = groupId;
+    });
+    markDirty();
+}
+
+// グループ解除
+function ungroupSelectedItems() {
+    const items = getSelectedCanvasItems();
+    if (!items.length) return;
+    items.forEach(el => {
+        delete el.dataset.groupId;
+    });
+    markDirty();
+}
+
+document.getElementById("groupObjectsButton")?.addEventListener("click", groupSelectedItems);
+document.getElementById("ungroupObjectsButton")?.addEventListener("click", ungroupSelectedItems);
+
+// Ctrl+G でグループ化
+document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "g") {
+        if (getSelectedCanvasItems().length >= 2) {
+            e.preventDefault();
+            groupSelectedItems();
+        }
+    }
+});
+
+// 右クリックメニューを抑止（キャンバス内のドラッグ選択用）
+documentEditor.addEventListener("contextmenu", e => {
+    if (marqueeState?.moved) {
+        e.preventDefault();
+    }
+});
+
+// 右クリック＋ドラッグで紫の選択ボックスを表示
+documentEditor.addEventListener("pointerdown", e => {
+    // 右ボタン(button === 2) かつ オブジェクトの上ではない場所
+    if (e.button !== 2) return;
+    if (e.target.closest(".editor-object, .editor-image-object")) return;
+
+    const content = getPageContent();
+    if (!content) return;
+
+    e.preventDefault();
+    clearMultiSelection();
+
+    const contentRect = content.getBoundingClientRect();
+    const startX = e.clientX - contentRect.left + content.scrollLeft;
+    const startY = e.clientY - contentRect.top + content.scrollTop;
+
+    const box = document.createElement("div");
+    box.className = "selection-marquee";
+    box.style.left = `${startX}px`;
+    box.style.top = `${startY}px`;
+    box.style.width = "0px";
+    box.style.height = "0px";
+    content.appendChild(box);
+
+    marqueeState = { box, startX, startY, moved: false };
+});
+
+document.addEventListener("pointermove", e => {
+    if (!marqueeState) return;
+    const content = getPageContent();
+    if (!content) return;
+
+    const contentRect = content.getBoundingClientRect();
+    const curX = e.clientX - contentRect.left + content.scrollLeft;
+    const curY = e.clientY - contentRect.top + content.scrollTop;
+
+    const left = Math.min(marqueeState.startX, curX);
+    const top = Math.min(marqueeState.startY, curY);
+    const width = Math.abs(curX - marqueeState.startX);
+    const height = Math.abs(curY - marqueeState.startY);
+
+    if (width > 4 || height > 4) marqueeState.moved = true;
+
+    marqueeState.box.style.left = `${left}px`;
+    marqueeState.box.style.top = `${top}px`;
+    marqueeState.box.style.width = `${width}px`;
+    marqueeState.box.style.height = `${height}px`;
+});
+
+document.addEventListener("pointerup", () => {
+    if (!marqueeState) return;
+
+    const content = getPageContent();
+    const boxRect = marqueeState.box.getBoundingClientRect();
+    marqueeState.box.remove();
+    const didMove = marqueeState.moved;
+    marqueeState = null;
+
+    if (!didMove || !content) return;
+
+    // 囲んだ範囲と重なるアイテムをすべて選択
+    const candidates = content.querySelectorAll(".editor-object, .editor-image-object");
+    let count = 0;
+    candidates.forEach(el => {
+        const r = el.getBoundingClientRect();
+        const intersects =
+            r.left < boxRect.right &&
+            r.right > boxRect.left &&
+            r.top < boxRect.bottom &&
+            r.bottom > boxRect.top;
+        if (intersects) {
+            selectCanvasItemWithGroup(el, true);
+            count++;
+        }
+    });
+
+    if (count >= 2) {
+        groupSelectedItems();
+    }
+});
 /* =====================================
    Start
 ===================================== */
