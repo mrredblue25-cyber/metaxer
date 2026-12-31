@@ -158,6 +158,4 @@ if (dom.insertFormulaButton) {
     });
 }
 
-dom.documentEditor.addEventListener('pointerdown', e => {
-
-
+dom.documentEditor.addEventListener('pointerdown', e => {});
