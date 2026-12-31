@@ -1,6 +1,6 @@
 'use strict';
 
-import { supabase } from "./supabase-config.js";
+import { supabase } from "./learning-editor/core/supabase-config.js";
 
 let questions = [];
 let currentQuestionIndex = 0;

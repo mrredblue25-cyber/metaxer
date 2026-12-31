@@ -1,6 +1,6 @@
 'use strict';
 
-import { supabase } from "./supabase-config.js";
+import { supabase } from "./learning-editor/core/supabase-config.js";
 
 const bookshelf = document.getElementById("learningBookshelf");
 const viewer = document.getElementById("bookViewer");
